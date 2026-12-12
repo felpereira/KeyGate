@@ -1,11 +1,13 @@
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using KeyGate.API.ErrorHandling;
+using KeyGate.API.Health;
 using KeyGate.API.Hosting;
 using KeyGate.API.Modules;
 using KeyGate.API.Security;
 using KeyGate.Core.Services;
 using KeyGate.Core.Settings;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
@@ -36,6 +38,7 @@ builder.Services.AddAdminPolicy();
 builder.Services.AddHostedService<SeedingHostedService>();
 builder.Services.AddControllers();
 builder.Services.AddRazorPages();
+builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 
 var app = builder.Build();
 
@@ -49,6 +52,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapRazorPages();
+// Liveness runs no check: a database outage must not restart healthy instances.
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/ready");
 
 await app.RunAsync();
 

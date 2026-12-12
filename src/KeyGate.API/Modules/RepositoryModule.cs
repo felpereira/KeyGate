@@ -12,6 +12,7 @@ public class RepositoryModule : Module
         builder.RegisterGeneric(typeof(GenericRepository<>)).As(typeof(IGenericRepository<>))
             .InstancePerLifetimeScope();
         builder.RegisterType<AuditEntryRepository>().As<IAuditEntryRepository>().InstancePerLifetimeScope();
+        builder.RegisterType<DatabaseProbe>().As<IDatabaseProbe>().InstancePerLifetimeScope();
         builder.RegisterType<UnitOfWork>().As<IUnitOfWork>().InstancePerLifetimeScope();
     }
 }

@@ -49,7 +49,7 @@ Cada teste tem `DisplayName` começando pelo ID do requisito. Ao fim de cada fas
 - [x] **S23** Tratamento global de erros - ERR-01..03
 - [x] **S24** Logs sem segredos e configuração externa - OPS-01, OPS-02
 - [x] **S25** Certificados, issuer e duas instâncias - OPS-03, OPS-04
-- [ ] **S26** Health checks e ajustes por configuração - OPS-05, OPS-06, OPS-08
+- [x] **S26** Health checks e ajustes por configuração - OPS-05, OPS-06, OPS-08
 - [ ] **S27** Rate limit, proxy confiável e CORS - LOGIN-06, OPS-07, OPS-09
 - [ ] **S28** Client console de exemplo e README - DOC-01, DOC-02
 

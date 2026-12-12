@@ -43,6 +43,8 @@ public class KeyGateFactory : WebApplicationFactory<Program>
 
     internal LogCapture Logs { get; } = new();
 
+    internal DatabaseOutage Outage { get; } = new();
+
     public Dictionary<string, string?> Settings { get; } = new()
     {
         ["ConnectionStrings:KeyGate"] = "Server=unused;Database=unused",
@@ -71,7 +73,9 @@ public class KeyGateFactory : WebApplicationFactory<Program>
         {
             services.RemoveAll<DbContextOptions<KeyGateDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<KeyGateDbContext>>();
-            services.AddDbContext<KeyGateDbContext>(options => options.UseSqlite(_database.ConnectionString));
+            services.AddDbContext<KeyGateDbContext>(options => options
+                .UseSqlite(_database.ConnectionString)
+                .AddInterceptors(Outage));
             services.AddSingleton<IStartupFilter, ClientAddressFilter>();
             services.AddSingleton<ILoggerProvider>(Logs);
             services.RemoveAll<TimeProvider>();
