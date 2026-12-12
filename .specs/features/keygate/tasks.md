@@ -57,4 +57,4 @@ Cada teste tem `DisplayName` começando pelo ID do requisito. Ao fim de cada fas
 
 **Settled mid-build:** 2026-12-12, ao aprovar a fase 1: "sim continue até finalizar sem me perguntar nada" - dispensa a parada por fase do item 2 das Delivery constraints; push, banco existente e apagar arquivos seguem fora do autorizado.
 **Dispatched:** plan review - returned (review.md)
-**Walked:** none
+**Walked:** não percorrido pelo agente - sem navegador controlável e sem banco SQL Server autorizado; as telas só foram exercitadas por HTTP nos testes de integração sobre SQLite. Os passos do walk ficam com o usuário (README, "Rodar localmente").
