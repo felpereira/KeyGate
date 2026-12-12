@@ -3,6 +3,10 @@ namespace KeyGate.Core.Audit;
 /// <summary>The vocabulary of the audit log: "{target}.{what happened}".</summary>
 public static class AuditActions
 {
+    public const string SignInFailed = "sign_in.failed";
+    public const string SignInLockedOut = "sign_in.locked_out";
+    public const string PasswordChanged = "password.changed";
+    public const string TokenReuseDetected = "token.reuse_detected";
     public const string UserCreated = "user.created";
     public const string UserUpdated = "user.updated";
     public const string UserDeactivated = "user.deactivated";

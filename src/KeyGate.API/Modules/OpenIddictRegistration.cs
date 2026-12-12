@@ -19,6 +19,7 @@ public static class OpenIddictRegistration
                 ConfigureProtocol(server, settings);
                 ConfigureKeys(server, settings.Certificates, isDevelopment);
                 AddClientStatusChecks(server);
+                AddReuseDetection(server);
                 server.UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough()
                     .EnableTokenEndpointPassthrough()
@@ -68,6 +69,11 @@ public static class OpenIddictRegistration
         server.AddEventHandler<ValidateEndSessionRequestContext>(
             handler => handler.UseScopedHandler<ClientStatusHandler>().SetOrder(order));
     }
+
+    private static void AddReuseDetection(OpenIddictServerBuilder server) =>
+        server.AddEventHandler<ValidateTokenContext>(handler => handler
+            .UseScopedHandler<TokenReuseHandler>()
+            .SetOrder(OpenIddictServerHandlers.Protection.ValidateTokenEntry.Descriptor.Order - 1));
 
     private static void ConfigureKeys(
         OpenIddictServerBuilder server, CertificateSettings certificates, bool isDevelopment)

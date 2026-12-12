@@ -1,3 +1,4 @@
+using KeyGate.Core.Audit;
 using KeyGate.Core.Entities;
 using KeyGate.Core.Repositories;
 using KeyGate.Core.Services;
@@ -5,7 +6,8 @@ using Microsoft.AspNetCore.Identity;
 
 namespace KeyGate.Service;
 
-public class SignInService(UserManager<KeyGateUser> userManager, IUnitOfWork unitOfWork) : ISignInService
+public class SignInService(
+    UserManager<KeyGateUser> userManager, IAuditService audit, IUnitOfWork unitOfWork) : ISignInService
 {
     private const int MaximumCountingAttempts = 10;
 
@@ -21,20 +23,26 @@ public class SignInService(UserManager<KeyGateUser> userManager, IUnitOfWork uni
         {
             // Costs what a real check costs, so the response time does not reveal which e-mails exist.
             userManager.PasswordHasher.HashPassword(new KeyGateUser { DisplayName = "" }, password);
-            return Failure;
+            // No account to point at, and what was typed is never recorded: it may be a password.
+            return await RecordFailureAsync(null, cancellationToken);
         }
 
         var isLockedOut = await userManager.IsLockedOutAsync(user);
         var matches = await userManager.CheckPasswordAsync(user, password);
         if (isLockedOut || user.IsDisabled)
         {
-            return Failure;
+            return await RecordFailureAsync(user.Id, cancellationToken);
         }
 
         if (!matches)
         {
-            await CountFailureAsync(user.Id);
-            return Failure;
+            var userId = user.Id;
+            if (await CountFailureAsync(userId))
+            {
+                await RecordAsync(AuditActions.SignInLockedOut, userId, cancellationToken);
+            }
+
+            return await RecordFailureAsync(userId, cancellationToken);
         }
 
         await userManager.ResetAccessFailedCountAsync(user);
@@ -64,9 +72,13 @@ public class SignInService(UserManager<KeyGateUser> userManager, IUnitOfWork uni
         user.MustChangePassword = false;
         // Saves the user. The concurrency stamp makes a parallel reset win over this change.
         var result = await userManager.UpdateSecurityStampAsync(user);
-        return result.Succeeded
-            ? new PasswordChangeOutcome(PasswordChangeStatus.Changed, User: user)
-            : new PasswordChangeOutcome(PasswordChangeStatus.Expired);
+        if (!result.Succeeded)
+        {
+            return new PasswordChangeOutcome(PasswordChangeStatus.Expired);
+        }
+
+        await RecordAsync(AuditActions.PasswordChanged, user.Id, cancellationToken);
+        return new PasswordChangeOutcome(PasswordChangeStatus.Changed, User: user);
     }
 
     private async Task<string?> FindRejectionAsync(KeyGateUser user, PasswordChangeRequest request)
@@ -87,15 +99,33 @@ public class SignInService(UserManager<KeyGateUser> userManager, IUnitOfWork uni
             : null;
     }
 
+    private async Task<SignInOutcome> RecordFailureAsync(Guid? userId, CancellationToken cancellationToken)
+    {
+        await RecordAsync(AuditActions.SignInFailed, userId, cancellationToken);
+        return Failure;
+    }
+
+    private async Task RecordAsync(string action, Guid? userId, CancellationToken cancellationToken)
+    {
+        await audit.RecordAsync(action, AuditTargets.User, userId?.ToString(), cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
     // Parallel guesses race for the counter. A lost update is retried, so every failure counts.
-    private async Task CountFailureAsync(Guid userId)
+    // Returns whether this failure locked the account.
+    private async Task<bool> CountFailureAsync(Guid userId)
     {
         for (var attempt = 0; attempt < MaximumCountingAttempts; attempt++)
         {
             var user = await userManager.FindByIdAsync(userId.ToString());
-            if (user is null || (await userManager.AccessFailedAsync(user)).Succeeded)
+            if (user is null)
             {
-                return;
+                return false;
+            }
+
+            if ((await userManager.AccessFailedAsync(user)).Succeeded)
+            {
+                return await userManager.IsLockedOutAsync(user);
             }
 
             unitOfWork.ClearChanges();
