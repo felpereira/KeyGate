@@ -62,6 +62,18 @@ public sealed class LoggingTests : IAsyncLifetime
             ["client_id"] = "worker",
             ["client_secret"] = service.ClientSecret!
         });
+        // The two places where an ID token travels inside a redirect of KeyGate's own: the return address of
+        // the sign-in, and the logout confirmation asked for another user's hint.
+        var stranger = _factory.CreateBrowser();
+        var hinted = OAuthDriver.BuildAuthorizeUrl(
+            "spa", Pkce.Create(), "openid", extra: $"&id_token_hint={refreshed.IdToken}");
+        var challenged = await stranger.GetAsync(hinted);
+        await OAuthDriver.SignInAsync(stranger, challenged.Headers.Location!.PathAndQuery, Email, NewPassword);
+        await _factory.CreateUserAsync("bob@example.com");
+        var otherBrowser = _factory.CreateBrowser();
+        await OAuthDriver.SignInAsync(otherBrowser, "/account/login", "bob@example.com");
+        var asked = await otherBrowser.GetAsync($"/connect/logout?id_token_hint={refreshed.IdToken}");
+        Assert.StartsWith("/account/logout", asked.Headers.Location!.OriginalString, StringComparison.Ordinal);
         var logout = await browser.GetAsync($"/connect/logout?id_token_hint={refreshed.IdToken}");
         await admin.PostAsJsonAsync(
             $"/api/admin/users/{user.Id}/reset-password", new ResetPasswordRequest(ResetPassword));

@@ -6,6 +6,8 @@ public static class LoggingRegistration
     private static readonly string[] SensitiveCategories =
     [
         "Microsoft.AspNetCore.Hosting.Diagnostics",
+        // Logs redirect destinations, which carry ID token hints, and action arguments.
+        "Microsoft.AspNetCore.Mvc",
         "Microsoft.EntityFrameworkCore.Database.Command",
         "OpenIddict"
     ];
