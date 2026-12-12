@@ -111,7 +111,6 @@ public class KeyGateFactory : WebApplicationFactory<Program>
             var descriptor = new OpenIddictApplicationDescriptor
             {
                 ClientId = clientId,
-                ClientSecret = secret,
                 ClientType = secret is null ? ClientTypes.Public : ClientTypes.Confidential,
                 ConsentType = ConsentTypes.Implicit,
                 ApplicationType = ApplicationTypes.Web

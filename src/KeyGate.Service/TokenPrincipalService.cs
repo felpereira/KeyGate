@@ -16,21 +16,32 @@ public class TokenPrincipalService(
     IGenericRepository<Application> applications,
     IGenericRepository<ApplicationRole> roles,
     IGenericRepository<UserRoleAssignment> assignments,
-    IOptions<KeyGateOptions> options) : ITokenPrincipalService
+    IOptions<KeyGateOptions> options,
+    TimeProvider time) : ITokenPrincipalService
 {
     private const string AuthenticationType = "KeyGate";
+
+    private static readonly string[] IdentityScopes = [Scopes.OpenId, Scopes.Profile, Scopes.Email, Scopes.OfflineAccess];
 
     public async Task<TokenDecision> IssueForUserAsync(UserTokenRequest request, CancellationToken cancellationToken)
     {
         var user = await userManager.FindByIdAsync(request.UserId.ToString());
         var client = await clientManager.FindByClientIdAsync(request.ClientId, cancellationToken) as KeyGateClient;
-        if (user is null || client is null)
+        // A stamp that no longer matches means the password was reset or the user deactivated.
+        var remaining = request.AuthenticationTime + options.Value.RefreshTokenMaximumLifetime - time.GetUtcNow();
+        if (user is null || client is null || user.IsDisabled || remaining <= TimeSpan.Zero
+            || await userManager.GetSecurityStampAsync(user) != request.SecurityStamp)
         {
             return Reject(Errors.InvalidGrant, "The grant is no longer valid.");
         }
 
         var application = await applications.FetchByIdAsync(client.ApplicationId, cancellationToken)
             ?? throw new InvalidOperationException("A client without an application.");
+        // Users only get tokens for the application of the client they signed in to.
+        if (request.Scopes.Any(scope => !IdentityScopes.Contains(scope) && scope != application.Key))
+        {
+            return Reject(Errors.InvalidScope, "A user token cannot target another application.");
+        }
 
         var identity = new ClaimsIdentity(AuthenticationType, Claims.Name, Claims.Role);
         identity.SetClaim(Claims.Subject, user.Id.ToString())
@@ -42,7 +53,8 @@ public class TokenPrincipalService(
 
         identity.SetScopes(request.Scopes);
         identity.SetResources(application.Key);
-        identity.SetRefreshTokenLifetime(options.Value.RefreshTokenLifetime);
+        var sliding = options.Value.RefreshTokenLifetime;
+        identity.SetRefreshTokenLifetime(sliding < remaining ? sliding : remaining);
         identity.SetDestinations(SelectDestinations);
 
         return new TokenDecision(new ClaimsPrincipal(identity));
