@@ -8,7 +8,9 @@ namespace KeyGate.Service.Validators;
 internal static class UserRules
 {
     public static IRuleBuilderOptions<T, string?> ApplyEmailRules<T>(this IRuleBuilder<T, string?> rule) =>
-        rule.NotEmpty().MaximumLength(256).EmailAddress();
+        rule.NotEmpty().MaximumLength(256).EmailAddress()
+            .Must(email => email?.Any(character => char.IsWhiteSpace(character) || char.IsControl(character)) != true)
+            .WithMessage("An e-mail address cannot contain spaces or line breaks.");
 
     public static IRuleBuilderOptions<T, string?> ApplyDisplayNameRules<T>(this IRuleBuilder<T, string?> rule) =>
         rule.NotEmpty().MaximumLength(200);

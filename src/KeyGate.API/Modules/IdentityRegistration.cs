@@ -35,6 +35,8 @@ public static class IdentityRegistration
     private static void ConfigureAccounts(IdentityOptions options, KeyGateOptions settings)
     {
         options.User.RequireUniqueEmail = true;
+        // The user name is the e-mail, whose own rules decide what it may contain.
+        options.User.AllowedUserNameCharacters = "";
         options.Password.RequiredLength = settings.MinimumPasswordLength;
         options.Password.RequireDigit = false;
         options.Password.RequireLowercase = false;

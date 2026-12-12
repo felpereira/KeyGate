@@ -27,6 +27,30 @@ public sealed class UserAdminTests : IAsyncLifetime
     private Task<HttpResponseMessage> UpdateAsync(Guid id, string email, string name) =>
         _admin.PutAsJsonAsync($"/api/admin/users/{id}", new UpdateUserRequest(email, name));
 
+    [Theory(DisplayName = "USER-01 a well-formed e-mail with other characters is accepted and signs in")]
+    [InlineData("o'connor@example.com")]
+    [InlineData("jo\u00e3o@example.com")]
+    [InlineData("maria#1@example.com")]
+    public async Task AcceptUnusualEmail(string email)
+    {
+        var response = await CreateAsync(email);
+        var signedIn = await OAuthDriver.SignInAsync(
+            _factory.CreateBrowser(), "/account/login", email, Temporary);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, signedIn.StatusCode);
+    }
+
+    [Theory(DisplayName = "USER-03 an e-mail with spaces or line breaks answers 400")]
+    [InlineData("two words@example.com")]
+    [InlineData("new@example.com\n")]
+    public async Task RefuseEmailWithSpaces(string email)
+    {
+        var response = await CreateAsync(email);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Fact(DisplayName = "USER-02 an e-mail that differs only in case answers 409")]
     public async Task RefuseDuplicateEmail()
     {
