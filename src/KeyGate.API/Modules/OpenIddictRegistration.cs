@@ -1,7 +1,9 @@
 using System.Security.Cryptography.X509Certificates;
+using KeyGate.API.Security;
 using KeyGate.Core.Settings;
 using OpenIddict.Server;
 using static OpenIddict.Abstractions.OpenIddictConstants;
+using static OpenIddict.Server.OpenIddictServerEvents;
 
 namespace KeyGate.API.Modules;
 
@@ -16,6 +18,7 @@ public static class OpenIddictRegistration
             {
                 ConfigureProtocol(server, settings);
                 ConfigureKeys(server, settings.Certificates, isDevelopment);
+                AddClientStatusChecks(server);
                 server.UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough()
                     .EnableTokenEndpointPassthrough()
@@ -52,6 +55,18 @@ public static class OpenIddictRegistration
         {
             server.SetIssuer(settings.Issuer);
         }
+    }
+
+    private static void AddClientStatusChecks(OpenIddictServerBuilder server)
+    {
+        // Late enough to run after every built-in validation.
+        const int order = int.MaxValue - 100_000;
+        server.AddEventHandler<ValidateAuthorizationRequestContext>(
+            handler => handler.UseScopedHandler<ClientStatusHandler>().SetOrder(order));
+        server.AddEventHandler<ValidateTokenRequestContext>(
+            handler => handler.UseScopedHandler<ClientStatusHandler>().SetOrder(order));
+        server.AddEventHandler<ValidateEndSessionRequestContext>(
+            handler => handler.UseScopedHandler<ClientStatusHandler>().SetOrder(order));
     }
 
     private static void ConfigureKeys(

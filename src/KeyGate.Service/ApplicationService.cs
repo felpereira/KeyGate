@@ -14,6 +14,8 @@ public class ApplicationService(
     IGenericRepository<Application> applications,
     IGenericRepository<ApplicationRole> roles,
     IOpenIddictScopeManager scopeManager,
+    IOpenIddictApplicationManager clientManager,
+    ISessionRevocationService revocation,
     IAuditService audit,
     IValidator<CreateApplicationRequest> createValidator,
     IValidator<UpdateApplicationRequest> updateValidator,
@@ -85,6 +87,55 @@ public class ApplicationService(
         return ApplicationMapper.MapToResponse(application);
     }
 
+    public async Task DeactivateApplicationAsync(Guid applicationId, CancellationToken cancellationToken)
+    {
+        var application = await FindApplicationAsync(applicationId, cancellationToken);
+        var clientIds = await ListClientIdsAsync(applicationId, cancellationToken);
+
+        await unitOfWork.ExecuteInTransactionAsync(
+            async token =>
+            {
+                application.IsDisabled = true;
+                foreach (var clientId in clientIds)
+                {
+                    await revocation.RevokeClientAsync(clientId, token);
+                }
+
+                await audit.RecordAsync(
+                    AuditActions.ApplicationDeactivated, AuditTargets.Application, application.Id.ToString(), token);
+            },
+            cancellationToken);
+    }
+
+    public async Task ActivateApplicationAsync(Guid applicationId, CancellationToken cancellationToken)
+    {
+        var application = await FindApplicationAsync(applicationId, cancellationToken);
+
+        await unitOfWork.ExecuteInTransactionAsync(
+            async token =>
+            {
+                application.IsDisabled = false;
+                await audit.RecordAsync(
+                    AuditActions.ApplicationActivated, AuditTargets.Application, application.Id.ToString(), token);
+            },
+            cancellationToken);
+    }
+
+    public async Task DeleteRoleAsync(Guid roleId, CancellationToken cancellationToken)
+    {
+        var role = await roles.FetchByIdAsync(roleId, cancellationToken)
+            ?? throw new ResourceNotFoundException("role");
+
+        await unitOfWork.ExecuteInTransactionAsync(
+            async token =>
+            {
+                // The database removes the assignments together with the role.
+                roles.Remove(role);
+                await audit.RecordAsync(AuditActions.RoleDeleted, AuditTargets.Role, role.Id.ToString(), token);
+            },
+            cancellationToken);
+    }
+
     public async Task<RoleResponse> CreateRoleAsync(
         Guid applicationId, CreateRoleRequest request, CancellationToken cancellationToken)
     {
@@ -117,6 +168,20 @@ public class ApplicationService(
         var owned = await roles.ListAsync(role => role.ApplicationId == applicationId, cancellationToken);
 
         return [.. owned.OrderBy(role => role.NormalizedName, StringComparer.Ordinal).Select(ApplicationMapper.MapToResponse)];
+    }
+
+    private async Task<List<Guid>> ListClientIdsAsync(Guid applicationId, CancellationToken cancellationToken)
+    {
+        var owned = new List<Guid>();
+        await foreach (var client in clientManager.ListAsync(null, null, cancellationToken))
+        {
+            if (client is KeyGateClient found && found.ApplicationId == applicationId)
+            {
+                owned.Add(found.Id);
+            }
+        }
+
+        return owned;
     }
 
     private async Task<Application> FindApplicationAsync(Guid applicationId, CancellationToken cancellationToken) =>

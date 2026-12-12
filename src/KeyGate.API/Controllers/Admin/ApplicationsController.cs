@@ -28,6 +28,27 @@ public class ApplicationsController(IApplicationService applications) : AdminCon
         Guid id, UpdateApplicationRequest request, CancellationToken cancellationToken) =>
         applications.RenameApplicationAsync(id, request, cancellationToken);
 
+    [HttpPost("applications/{id:guid}/deactivate")]
+    public async Task<IActionResult> DeactivateApplicationAsync(Guid id, CancellationToken cancellationToken)
+    {
+        await applications.DeactivateApplicationAsync(id, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPost("applications/{id:guid}/activate")]
+    public async Task<IActionResult> ActivateApplicationAsync(Guid id, CancellationToken cancellationToken)
+    {
+        await applications.ActivateApplicationAsync(id, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpDelete("roles/{id:guid}")]
+    public async Task<IActionResult> DeleteRoleAsync(Guid id, CancellationToken cancellationToken)
+    {
+        await applications.DeleteRoleAsync(id, cancellationToken);
+        return NoContent();
+    }
+
     [HttpPost("applications/{id:guid}/roles")]
     public async Task<ActionResult<RoleResponse>> CreateRoleAsync(
         Guid id, CreateRoleRequest request, CancellationToken cancellationToken)

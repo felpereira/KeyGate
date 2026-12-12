@@ -2,6 +2,7 @@ using FluentValidation;
 using KeyGate.Core.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Abstractions;
 
 namespace KeyGate.API.ErrorHandling;
 
@@ -40,6 +41,11 @@ public class ApiExceptionHandler(IProblemDetailsService problems) : IExceptionHa
             Detail = exception.Message
         },
         ConflictException => new ProblemDetails { Status = StatusCodes.Status409Conflict, Detail = exception.Message },
+        OpenIddictExceptions.ConcurrencyException => new ProblemDetails
+        {
+            Status = StatusCodes.Status409Conflict,
+            Detail = "The data was changed by another operation. Try again."
+        },
         _ => null
     };
 }

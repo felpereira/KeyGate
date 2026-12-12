@@ -11,6 +11,15 @@ public record ClientDefinition(
     IReadOnlyList<string>? PostLogoutRedirectUris,
     IReadOnlyList<string>? GrantedApplicationKeys);
 
+/// <summary>What can change after creation: the client id, the type and the application cannot.</summary>
+public record UpdateClientRequest(
+    string? DisplayName,
+    string? ApplicationType,
+    IReadOnlyList<string>? Flows,
+    IReadOnlyList<string>? RedirectUris,
+    IReadOnlyList<string>? PostLogoutRedirectUris,
+    IReadOnlyList<string>? GrantedApplicationKeys);
+
 public record ClientResponse(
     Guid Id,
     Guid ApplicationId,

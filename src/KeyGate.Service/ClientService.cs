@@ -18,15 +18,17 @@ public class ClientService(
     IGenericRepository<Application> applications,
     IAuditService audit,
     IValidator<ClientDefinition> validator,
+    IValidator<PageRequest> pageValidator,
+    ISessionRevocationService revocation,
     IUnitOfWork unitOfWork) : IClientService
 {
     public async Task<CreatedClientResponse> CreateClientAsync(
         Guid applicationId, ClientDefinition definition, CancellationToken cancellationToken)
     {
         await validator.ValidateAndThrowAsync(definition, cancellationToken);
-        var application = await applications.FetchByIdAsync(applicationId, cancellationToken)
-            ?? throw new ResourceNotFoundException("application");
-        var descriptor = await BuildDescriptorAsync(definition, application, cancellationToken);
+        var application = await FindApplicationAsync(applicationId, cancellationToken);
+        var descriptor = new OpenIddictApplicationDescriptor();
+        descriptor.ApplyShape(await BuildShapeAsync(definition, application, cancellationToken));
         await EnsureClientIdIsFreeAsync(definition.ClientId!, cancellationToken);
 
         var client = new KeyGateClient { ApplicationId = application.Id };
@@ -49,8 +51,84 @@ public class ClientService(
             () => EnsureClientIdIsFreeAsync(definition.ClientId!, cancellationToken),
             cancellationToken);
 
-        return new CreatedClientResponse(
-            await ReadClientAsync(client, application, cancellationToken), secret);
+        return new CreatedClientResponse(await ReadClientAsync(client, cancellationToken), secret);
+    }
+
+    public async Task<PagedResult<ClientResponse>> ListClientsAsync(
+        PageRequest page, CancellationToken cancellationToken)
+    {
+        await pageValidator.ValidateAndThrowAsync(page, cancellationToken);
+        var total = await clientManager.CountAsync(cancellationToken);
+        var found = new List<KeyGateClient>();
+        var offset = (page.Page - 1) * page.PageSize;
+        await foreach (var client in clientManager.ListAsync(page.PageSize, offset, cancellationToken))
+        {
+            found.Add((KeyGateClient)client);
+        }
+
+        var items = new List<ClientResponse>(found.Count);
+        foreach (var client in found)
+        {
+            items.Add(await ReadClientAsync(client, cancellationToken));
+        }
+
+        return new PagedResult<ClientResponse>(items, page.Page, page.PageSize, (int)total);
+    }
+
+    public async Task<ClientResponse> FetchClientAsync(Guid clientId, CancellationToken cancellationToken) =>
+        await ReadClientAsync(await FindClientAsync(clientId, cancellationToken), cancellationToken);
+
+    public async Task<ClientResponse> UpdateClientAsync(
+        Guid clientId, UpdateClientRequest request, CancellationToken cancellationToken)
+    {
+        var client = await FindClientAsync(clientId, cancellationToken);
+        var definition = new ClientDefinition(
+            client.ClientId, request.DisplayName, client.ClientType, request.ApplicationType, request.Flows,
+            request.RedirectUris, request.PostLogoutRedirectUris, request.GrantedApplicationKeys);
+        await validator.ValidateAndThrowAsync(definition, cancellationToken);
+        var application = await FindApplicationAsync(client.ApplicationId, cancellationToken);
+        var shape = await BuildShapeAsync(definition, application, cancellationToken);
+
+        await unitOfWork.ExecuteInTransactionAsync(
+            async token =>
+            {
+                // Populated first so that the stored secret hash survives the update untouched.
+                var descriptor = new OpenIddictApplicationDescriptor();
+                await clientManager.PopulateAsync(descriptor, client, token);
+                descriptor.ApplyShape(shape);
+                await clientManager.UpdateAsync(client, descriptor, token);
+                await RecordAsync(AuditActions.ClientUpdated, client, token);
+            },
+            cancellationToken);
+
+        return await ReadClientAsync(client, cancellationToken);
+    }
+
+    public async Task DeactivateClientAsync(Guid clientId, CancellationToken cancellationToken)
+    {
+        var client = await FindClientAsync(clientId, cancellationToken);
+        await unitOfWork.ExecuteInTransactionAsync(
+            async token =>
+            {
+                client.IsDisabled = true;
+                await clientManager.UpdateAsync(client, token);
+                await revocation.RevokeClientAsync(client.Id, token);
+                await RecordAsync(AuditActions.ClientDeactivated, client, token);
+            },
+            cancellationToken);
+    }
+
+    public async Task ActivateClientAsync(Guid clientId, CancellationToken cancellationToken)
+    {
+        var client = await FindClientAsync(clientId, cancellationToken);
+        await unitOfWork.ExecuteInTransactionAsync(
+            async token =>
+            {
+                client.IsDisabled = false;
+                await clientManager.UpdateAsync(client, token);
+                await RecordAsync(AuditActions.ClientActivated, client, token);
+            },
+            cancellationToken);
     }
 
     public async Task<ClientSecretResponse> RotateSecretAsync(Guid clientId, CancellationToken cancellationToken)
@@ -76,7 +154,7 @@ public class ClientService(
 
     private static string CreateSecret() => Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
 
-    private async Task<OpenIddictApplicationDescriptor> BuildDescriptorAsync(
+    private async Task<ClientShape> BuildShapeAsync(
         ClientDefinition definition, Application application, CancellationToken cancellationToken)
     {
         var granted = (definition.GrantedApplicationKeys ?? []).Distinct().ToList();
@@ -87,8 +165,7 @@ public class ClientService(
                 [new ValidationFailure(nameof(definition.GrantedApplicationKeys), "Unknown application key.")]);
         }
 
-        var descriptor = new OpenIddictApplicationDescriptor();
-        descriptor.ApplyShape(new ClientShape(
+        return new ClientShape(
             definition.ClientId!,
             definition.DisplayName!,
             definition.Type == ClientTypes.Confidential,
@@ -96,17 +173,20 @@ public class ClientService(
             [.. definition.Flows!],
             [.. definition.RedirectUris ?? []],
             [.. definition.PostLogoutRedirectUris ?? []],
-            [.. granted.Append(application.Key).Distinct()]));
-        return descriptor;
+            [.. granted.Append(application.Key).Distinct()]);
     }
 
-    private async Task<ClientResponse> ReadClientAsync(
-        KeyGateClient client, Application application, CancellationToken cancellationToken)
+    private async Task<ClientResponse> ReadClientAsync(KeyGateClient client, CancellationToken cancellationToken)
     {
+        var application = await FindApplicationAsync(client.ApplicationId, cancellationToken);
         var descriptor = new OpenIddictApplicationDescriptor();
         await clientManager.PopulateAsync(descriptor, client, cancellationToken);
         return descriptor.ReadResponse(client, application.Key);
     }
+
+    private async Task<Application> FindApplicationAsync(Guid applicationId, CancellationToken cancellationToken) =>
+        await applications.FetchByIdAsync(applicationId, cancellationToken)
+        ?? throw new ResourceNotFoundException("application");
 
     private async Task<KeyGateClient> FindClientAsync(Guid clientId, CancellationToken cancellationToken) =>
         await clientManager.FindByIdAsync(clientId.ToString(), cancellationToken) as KeyGateClient

@@ -12,6 +12,12 @@ public static class AuditActions
     public const string RoleCreated = "role.created";
     public const string ClientCreated = "client.created";
     public const string ClientSecretRotated = "client.secret_rotated";
+    public const string ClientUpdated = "client.updated";
+    public const string ClientDeactivated = "client.deactivated";
+    public const string ClientActivated = "client.activated";
+    public const string ApplicationDeactivated = "application.deactivated";
+    public const string ApplicationActivated = "application.activated";
+    public const string RoleDeleted = "role.deleted";
 }
 
 public static class AuditTargets
