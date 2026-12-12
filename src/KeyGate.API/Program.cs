@@ -18,10 +18,13 @@ builder.Host.ConfigureContainer<ContainerBuilder>(container =>
 var section = builder.Configuration.GetSection(KeyGateOptions.SectionName);
 var settings = section.Get<KeyGateOptions>() ?? new KeyGateOptions();
 
+settings.EnsureProductionSettings(builder.Environment.IsDevelopment());
+
 builder.Services.Configure<KeyGateOptions>(section);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.PinSensitiveLogLevels();
 builder.Services.AddKeyGatePersistence(builder.Configuration);
+builder.Services.AddKeyGateDataProtection(settings);
 builder.Services.AddKeyGateIdentity(settings);
 builder.Services.AddKeyGateOpenIddict(settings, builder.Environment.IsDevelopment());
 builder.Services.AddHttpContextAccessor();

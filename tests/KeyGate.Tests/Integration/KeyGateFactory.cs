@@ -25,7 +25,19 @@ public class KeyGateFactory : WebApplicationFactory<Program>
     public const string RedirectUri = "https://app.example/callback";
     public const string PostLogoutRedirectUri = "https://app.example/signed-out";
 
-    private readonly SqliteDatabase _database = new();
+    private readonly SqliteDatabase _database;
+    private readonly bool _ownsDatabase;
+
+    public KeyGateFactory()
+    {
+        _database = new SqliteDatabase();
+        _ownsDatabase = true;
+    }
+
+    private KeyGateFactory(SqliteDatabase database) => _database = database;
+
+    /// <summary>A second instance of the service: its own host, the same database and certificates.</summary>
+    public KeyGateFactory CreateInstance() => new(_database);
 
     internal AdjustableTimeProvider Time { get; } = new();
 
@@ -175,7 +187,7 @@ public class KeyGateFactory : WebApplicationFactory<Program>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        if (disposing)
+        if (disposing && _ownsDatabase)
         {
             _database.Dispose();
         }

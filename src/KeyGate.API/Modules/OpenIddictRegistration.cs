@@ -1,4 +1,3 @@
-using System.Security.Cryptography.X509Certificates;
 using KeyGate.API.Security;
 using KeyGate.Core.Settings;
 using OpenIddict.Server;
@@ -86,15 +85,12 @@ public static class OpenIddictRegistration
 
         foreach (var file in certificates.Signing)
         {
-            server.AddSigningCertificate(ReadCertificate(file));
+            server.AddSigningCertificate(file.ReadCertificate());
         }
 
         foreach (var file in certificates.Encryption)
         {
-            server.AddEncryptionCertificate(ReadCertificate(file));
+            server.AddEncryptionCertificate(file.ReadCertificate());
         }
     }
-
-    private static X509Certificate2 ReadCertificate(CertificateFile file) =>
-        X509CertificateLoader.LoadPkcs12FromFile(file.Path, file.Password);
 }
