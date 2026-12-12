@@ -3,6 +3,7 @@ using KeyGate.Core.Exceptions;
 using KeyGate.Core.Repositories;
 using KeyGate.Core.Services;
 using KeyGate.Core.Settings;
+using KeyGate.Service.Validators;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
@@ -53,7 +54,8 @@ public class AdminSeederService(
         Require(!string.IsNullOrWhiteSpace(settings.Seed.Client.ClientId), "Client:ClientId");
         Require(
             settings.Seed.Client.RedirectUris.Length > 0
-                && settings.Seed.Client.RedirectUris.All(uri => Uri.TryCreate(uri, UriKind.Absolute, out _)),
+                && settings.Seed.Client.RedirectUris.All(
+                    uri => RedirectUriRules.IsAcceptable(uri, ApplicationTypes.Native)),
             "Client:RedirectUris");
     }
 

@@ -9,9 +9,6 @@ internal sealed class ClientDefinitionValidator : AbstractValidator<ClientDefini
     private static readonly string[] Flows =
         [GrantTypes.AuthorizationCode, GrantTypes.RefreshToken, GrantTypes.ClientCredentials];
 
-    // Schemes a browser executes or reads locally instead of handing to an application.
-    private static readonly string[] ForbiddenSchemes = ["javascript", "data", "file", "vbscript"];
-
     public ClientDefinitionValidator()
     {
         RuleFor(client => client.ClientId).NotEmpty().Length(3, 100)
@@ -36,9 +33,9 @@ internal sealed class ClientDefinitionValidator : AbstractValidator<ClientDefini
         RuleFor(client => client.RedirectUris).NotEmpty()
             .When(client => Has(client.Flows, GrantTypes.AuthorizationCode));
         RuleForEach(client => client.RedirectUris)
-            .Must((client, uri) => IsAcceptable(uri, client.ApplicationType)).WithMessage("This URI is not allowed.");
+            .Must((client, uri) => RedirectUriRules.IsAcceptable(uri, client.ApplicationType)).WithMessage("This URI is not allowed.");
         RuleForEach(client => client.PostLogoutRedirectUris)
-            .Must((client, uri) => IsAcceptable(uri, client.ApplicationType)).WithMessage("This URI is not allowed.");
+            .Must((client, uri) => RedirectUriRules.IsAcceptable(uri, client.ApplicationType)).WithMessage("This URI is not allowed.");
 
         RuleFor(client => client.GrantedApplicationKeys).Empty()
             .When(client => !Has(client.Flows, GrantTypes.ClientCredentials))
@@ -46,24 +43,4 @@ internal sealed class ClientDefinitionValidator : AbstractValidator<ClientDefini
     }
 
     private static bool Has(IReadOnlyList<string>? flows, string flow) => flows?.Contains(flow) == true;
-
-    private static bool IsAcceptable(string? value, string? applicationType)
-    {
-        // "/path" parses as a file URI on some systems, so the scheme has to be written out.
-        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri)
-            || !value.StartsWith(uri.Scheme + ':', StringComparison.OrdinalIgnoreCase)
-            || value.Contains('#'))
-        {
-            return false;
-        }
-
-        if (uri.Scheme == Uri.UriSchemeHttps)
-        {
-            return true;
-        }
-
-        return uri.Scheme == Uri.UriSchemeHttp
-            ? uri.IsLoopback
-            : applicationType == ApplicationTypes.Native && !ForbiddenSchemes.Contains(uri.Scheme);
-    }
 }

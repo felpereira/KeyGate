@@ -50,6 +50,8 @@ public sealed class SeedingTests : IAsyncLifetime
     [InlineData("KeyGate:Seed:Admin:Email", "")]
     [InlineData("KeyGate:Seed:Admin:Password", "short")]
     [InlineData("KeyGate:Seed:Client:RedirectUris:0", "relative/path")]
+    [InlineData("KeyGate:Seed:Client:RedirectUris:0", "http://admin.example.com/callback")]
+    [InlineData("KeyGate:Seed:Client:RedirectUris:0", "javascript:alert(1)")]
     public void RefuseToStart(string setting, string value)
     {
         _factory.Settings[setting] = value;
