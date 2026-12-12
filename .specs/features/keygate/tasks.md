@@ -23,7 +23,7 @@ Cada teste tem `DisplayName` começando pelo ID do requisito. Ao fim de cada fas
 - [x] **S4** Caminho mínimo: login por e-mail e Authorization Code com PKCE até os tokens - OIDC-01, OIDC-02, LOGIN-01, LOGIN-02
   Where: `Program.cs`, `Controllers/Connect`, `Pages/Account/Login`, `SignInService`, `TokenPrincipalService`, factory de testes
 - [x] **S5** Formato, audience, papéis, validade e redirect_uri, com API de teste usando JwtBearer - OIDC-03..06
-- [ ] **S6** Renovação, rotação e reuso - OIDC-07..10
+- [x] **S6** Renovação, rotação e reuso - OIDC-07..10
 - [ ] **S7** Teto de 30 dias, usuário desativado e papel removido na renovação - OIDC-11..13
 - [ ] **S8** Client Credentials, grants recusados e prompt=none - OIDC-14..17
 - [ ] **S9** Falhas de login e bloqueio - LOGIN-03..05
