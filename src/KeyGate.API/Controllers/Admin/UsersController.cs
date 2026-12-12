@@ -13,4 +13,18 @@ public class UsersController(IUserService users) : AdminController
         var user = await users.CreateUserAsync(request, cancellationToken);
         return Created($"/api/admin/users/{user.Id}", user);
     }
+
+    [HttpGet("users")]
+    public Task<PagedResult<UserResponse>> ListUsersAsync(
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default) =>
+        users.ListUsersAsync(new PageRequest(page, pageSize), cancellationToken);
+
+    [HttpGet("users/{id:guid}")]
+    public Task<UserDetailResponse> FetchUserAsync(Guid id, CancellationToken cancellationToken) =>
+        users.FetchUserAsync(id, cancellationToken);
+
+    [HttpPut("users/{id:guid}")]
+    public Task<UserResponse> UpdateUserAsync(
+        Guid id, UpdateUserRequest request, CancellationToken cancellationToken) =>
+        users.UpdateUserAsync(id, request, cancellationToken);
 }

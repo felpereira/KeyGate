@@ -4,6 +4,7 @@ namespace KeyGate.Core.Audit;
 public static class AuditActions
 {
     public const string UserCreated = "user.created";
+    public const string UserUpdated = "user.updated";
 }
 
 public static class AuditTargets

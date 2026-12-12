@@ -4,11 +4,14 @@ using KeyGate.Core.Entities;
 using KeyGate.Core.Repositories;
 using KeyGate.Core.Services;
 using KeyGate.Service.Mapping;
-using KeyGate.Service.Validators;
 
 namespace KeyGate.Service;
 
-public class AuditService(IAuditEntryRepository entries, ICurrentActor actor, TimeProvider time) : IAuditService
+public class AuditService(
+    IAuditEntryRepository entries,
+    ICurrentActor actor,
+    IValidator<PageRequest> pages,
+    TimeProvider time) : IAuditService
 {
     public Task RecordAsync(
         string action, string targetType, string? targetId, CancellationToken cancellationToken) =>
@@ -27,7 +30,7 @@ public class AuditService(IAuditEntryRepository entries, ICurrentActor actor, Ti
     public async Task<PagedResult<AuditEntryResponse>> ListEntriesAsync(
         PageRequest page, CancellationToken cancellationToken)
     {
-        await PageRequestValidator.Instance.ValidateAndThrowAsync(page, cancellationToken);
+        await pages.ValidateAndThrowAsync(page, cancellationToken);
         var result = await entries.ListPageAsync(page.Page, page.PageSize, cancellationToken);
 
         return new PagedResult<AuditEntryResponse>(

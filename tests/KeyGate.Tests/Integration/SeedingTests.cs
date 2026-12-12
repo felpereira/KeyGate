@@ -95,18 +95,4 @@ public sealed class SeedingTests : IAsyncLifetime
     private Task<string?> ReadPasswordHashAsync() => _factory.ExecuteScopeAsync(async provider =>
         (await provider.GetRequiredService<UserManager<KeyGateUser>>()
             .FindByEmailAsync(KeyGateFactory.AdminEmail))!.PasswordHash);
-
-    private sealed class RacingUnitOfWork(IUnitOfWork inner, Func<Task> competitor) : IUnitOfWork
-    {
-        public Task SaveChangesAsync(CancellationToken cancellationToken) => inner.SaveChangesAsync(cancellationToken);
-
-        public void ClearChanges() => inner.ClearChanges();
-
-        public async Task ExecuteInTransactionAsync(
-            Func<CancellationToken, Task> operation, CancellationToken cancellationToken)
-        {
-            await competitor();
-            await inner.ExecuteInTransactionAsync(operation, cancellationToken);
-        }
-    }
 }
