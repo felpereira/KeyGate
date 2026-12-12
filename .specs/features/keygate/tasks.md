@@ -46,7 +46,7 @@ Cada teste tem `DisplayName` começando pelo ID do requisito. Ao fim de cada fas
 ### Fase 5 - Segurança, observabilidade, testes e README
 
 - [x] **S22** Eventos de segurança na auditoria - AUD-02
-- [ ] **S23** Tratamento global de erros - ERR-01..03
+- [x] **S23** Tratamento global de erros - ERR-01..03
 - [ ] **S24** Logs sem segredos e configuração externa - OPS-01, OPS-02
 - [ ] **S25** Certificados, issuer e duas instâncias - OPS-03, OPS-04
 - [ ] **S26** Health checks e ajustes por configuração - OPS-05, OPS-06, OPS-08

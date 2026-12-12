@@ -27,6 +27,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentActor, CurrentActor>();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddExceptionHandler<OAuthExceptionHandler>();
 builder.Services.AddAdminPolicy();
 builder.Services.AddHostedService<SeedingHostedService>();
 builder.Services.AddControllers();
@@ -34,7 +35,11 @@ builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
+// The handlers answer for the APIs; what they leave is a page.
+app.UseExceptionHandler("/error");
+// Gives the empty 401, 403, 404 and 405 answers of the administrative API a ProblemDetails body.
+app.UseWhen(
+    context => context.Request.Path.StartsWithSegments("/api"), api => api.UseStatusCodePages());
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

@@ -1,0 +1,7 @@
+@page "/error"
+@model KeyGate.API.Pages.ErrorModel
+@{
+    ViewData["Title"] = "Algo deu errado";
+}
+<p>Não foi possível concluir o pedido. Tente novamente.</p>
+<p>Código para o suporte: @Model.TraceId</p>
