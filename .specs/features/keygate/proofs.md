@@ -1,6 +1,6 @@
 # keygate proofs
 
-**HEAD**: c3815a6
+**HEAD**: 45922c3
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe -o pipefail
 **Result**: 91 pass, 0 fail
@@ -104,19 +104,19 @@
 `Run all` - exit 0
 
 ```
-  Passed CLI-01 a taken client id answers 409 and an inconsistent definition 400 [370 ms]
-  Passed ROLE-02 assigning and removing a role can be repeated without error [428 ms]
-  Passed LOGIN-14 logout without a session revokes the hinted user's tokens without asking [427 ms]
-[xUnit.net 00:00:12.60]   Finished:    KeyGate.Tests (ID = 'f05fad27b845b023cea2ea145ca14f79a17b0455d066a95e520e18b9dd6784d2')
-  Passed OIDC-01 a code with PKCE S256 yields access, ID and refresh tokens [302 ms]
-  Passed APP-01 an application is created with a unique key [267 ms]
-  Passed LOGIN-02 one sign-in serves a second client without consent or password [285 ms]
-  Passed LOGIN-12 another user's ID token asks first and revokes only the signed-in user [463 ms]
-  Passed ROLE-01 a role name repeats across applications but not within one [277 ms]
-  Passed APP-02 applications are listed, fetched and renamed without changing the key [266 ms]
+  Passed CLI-04 clients are listed, fetched and updated without ever showing the secret [418 ms]
+  Passed USER-03 an e-mail with spaces or line breaks answers 400(email: "new@example.com\n") [258 ms]
+  Passed LOGIN-08 a new password that is short, unchanged or unconfirmed is refused with the reason(password: "short", confirmation: "short", reason: "pelo menos 12 caracteres") [406 ms]
+  Passed USER-05 users are listed in pages and detailed with their roles by application [320 ms]
+  Passed LOGIN-08 a new password that is short, unchanged or unconfirmed is refused with the reason(password: "a brand new passphrase", confirmation: "something else entirely", reason: "não confere") [356 ms]
+  Passed USER-07 name and e-mail are updated under the same rules [365 ms]
+  Passed LOGIN-08 a new password that is short, unchanged or unconfirmed is refused with the reason(password: "correct horse battery staple", confirmation: "correct horse battery staple", reason: "diferente da provisória") [405 ms]
+[xUnit.net 00:00:13.82]   Finished:    KeyGate.Tests (ID = 'f05fad27b845b023cea2ea145ca14f79a17b0455d066a95e520e18b9dd6784d2')
+  Passed USER-03 a name above 200 characters answers 400 [247 ms]
+  Passed LOGIN-07 a temporary password must be replaced before any authorization completes [467 ms]
 
 Test Run Successful.
-Total tests: 187
-     Passed: 187
- Total time: 12,9238 Seconds
+Total tests: 198
+     Passed: 198
+ Total time: 14,1206 Seconds
 ```
