@@ -12,6 +12,7 @@ public class UserRoleService(
     IGenericRepository<ApplicationRole> roles,
     IGenericRepository<UserRoleAssignment> assignments,
     IAuditService audit,
+    IAdminGuard adminGuard,
     IUnitOfWork unitOfWork) : IUserRoleService
 {
     public async Task AssignRoleAsync(Guid userId, Guid roleId, CancellationToken cancellationToken)
@@ -52,7 +53,7 @@ public class UserRoleService(
             return;
         }
 
-        await unitOfWork.ExecuteInTransactionAsync(
+        await adminGuard.ExecuteGuardedAsync(
             async token =>
             {
                 assignments.Remove(assignment);

@@ -13,13 +13,14 @@ public class UserAccessService(
     UserManager<KeyGateUser> userManager,
     ISessionRevocationService revocation,
     IAuditService audit,
+    IAdminGuard adminGuard,
     IValidator<ResetPasswordRequest> resetValidator,
     IUnitOfWork unitOfWork) : IUserAccessService
 {
     public async Task DeactivateUserAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await FindUserAsync(userId);
-        await unitOfWork.ExecuteInTransactionAsync(
+        await adminGuard.ExecuteGuardedAsync(
             async token =>
             {
                 user.IsDisabled = true;

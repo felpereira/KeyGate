@@ -17,6 +17,7 @@ public class ClientService(
     IOpenIddictApplicationManager clientManager,
     IGenericRepository<Application> applications,
     IAuditService audit,
+    IAdminGuard adminGuard,
     IValidator<ClientDefinition> validator,
     IValidator<PageRequest> pageValidator,
     ISessionRevocationService revocation,
@@ -89,7 +90,7 @@ public class ClientService(
         var application = await FindApplicationAsync(client.ApplicationId, cancellationToken);
         var shape = await BuildShapeAsync(definition, application, cancellationToken);
 
-        await unitOfWork.ExecuteInTransactionAsync(
+        await adminGuard.ExecuteGuardedAsync(
             async token =>
             {
                 // Populated first so that the stored secret hash survives the update untouched.
@@ -107,7 +108,7 @@ public class ClientService(
     public async Task DeactivateClientAsync(Guid clientId, CancellationToken cancellationToken)
     {
         var client = await FindClientAsync(clientId, cancellationToken);
-        await unitOfWork.ExecuteInTransactionAsync(
+        await adminGuard.ExecuteGuardedAsync(
             async token =>
             {
                 client.IsDisabled = true;

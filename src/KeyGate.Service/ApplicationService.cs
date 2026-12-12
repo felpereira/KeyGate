@@ -90,6 +90,11 @@ public class ApplicationService(
     public async Task DeactivateApplicationAsync(Guid applicationId, CancellationToken cancellationToken)
     {
         var application = await FindApplicationAsync(applicationId, cancellationToken);
+        if (application.Key == Application.ReservedKey)
+        {
+            throw new ConflictException("The KeyGate application cannot be deactivated.");
+        }
+
         var clientIds = await ListClientIdsAsync(applicationId, cancellationToken);
 
         await unitOfWork.ExecuteInTransactionAsync(
@@ -125,6 +130,11 @@ public class ApplicationService(
     {
         var role = await roles.FetchByIdAsync(roleId, cancellationToken)
             ?? throw new ResourceNotFoundException("role");
+        var application = await FindApplicationAsync(role.ApplicationId, cancellationToken);
+        if (application.Key == Application.ReservedKey && role.Name == Application.AdminRoleName)
+        {
+            throw new ConflictException("The administrator role of KeyGate cannot be deleted.");
+        }
 
         await unitOfWork.ExecuteInTransactionAsync(
             async token =>
