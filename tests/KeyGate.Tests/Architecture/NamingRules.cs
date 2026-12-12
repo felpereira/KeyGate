@@ -14,7 +14,7 @@ internal static partial class NamingRules
     {
         "Activate", "Add", "Apply", "Assign", "Authorize", "Build", "Can", "Change", "Check", "Clear", "Compare",
         "Configure", "Count", "Create", "Deactivate", "Delete", "End", "Ensure", "Exchange", "Execute", "Fetch",
-        "Find", "Get", "Grant", "Handle", "Has", "Is", "Issue", "List", "Map", "Parse", "Read", "Record", "Register",
+        "Find", "Get", "Grant", "Handle", "Has", "Is", "Issue", "List", "Map", "Parse", "Read", "Record", "Register", "Reject",
         "Remove", "Rename", "Reset", "Resolve", "Revoke", "Rotate", "Save", "Seed", "Select", "Send", "Set", "Show",
         "Sign", "Start", "Stop", "Throw", "Touch", "Translate", "Try", "Update", "Use", "Validate", "Verify", "Write"
     };

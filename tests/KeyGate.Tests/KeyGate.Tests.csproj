@@ -2,6 +2,9 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
+    <!-- In-memory HTTP calls finish at once; a token on each would only add noise.
+         https://xunit.net/xunit.analyzers/rules/xUnit1051 -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\KeyGate.API\KeyGate.API.csproj" />
@@ -10,6 +13,7 @@
     <ProjectReference Include="..\..\src\KeyGate.Service\KeyGate.Service.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit.runner.visualstudio" />
