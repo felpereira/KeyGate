@@ -97,27 +97,20 @@ public class UserService(
     private async Task SaveUserAsync(
         KeyGateUser user, Func<Task<IdentityResult>> save, string action, CancellationToken cancellationToken)
     {
-        try
-        {
-            await unitOfWork.ExecuteInTransactionAsync(
-                async token =>
+        await unitOfWork.ExecuteUniqueAsync(
+            async token =>
+            {
+                var result = await save();
+                if (result.Errors.Any(error => error.Code is "DuplicateEmail" or "DuplicateUserName"))
                 {
-                    var result = await save();
-                    if (result.Errors.Any(error => error.Code is "DuplicateEmail" or "DuplicateUserName"))
-                    {
-                        throw new ConflictException(DuplicateEmailMessage);
-                    }
+                    throw new ConflictException(DuplicateEmailMessage);
+                }
 
-                    result.ThrowIfFailed();
-                    await audit.RecordAsync(action, AuditTargets.User, user.Id.ToString(), token);
-                },
-                cancellationToken);
-        }
-        catch (PersistenceException)
-        {
-            await EnsureEmailIsFreeAsync(user.Email!, user.Id);
-            throw;
-        }
+                result.ThrowIfFailed();
+                await audit.RecordAsync(action, AuditTargets.User, user.Id.ToString(), token);
+            },
+            () => EnsureEmailIsFreeAsync(user.Email!, user.Id),
+            cancellationToken);
     }
 
     private async Task<IReadOnlyList<UserRoleResponse>> ListRolesAsync(

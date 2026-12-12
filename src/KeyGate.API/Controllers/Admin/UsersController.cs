@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KeyGate.API.Controllers.Admin;
 
-public class UsersController(IUserService users) : AdminController
+public class UsersController(IUserService users, IUserRoleService userRoles) : AdminController
 {
     [HttpPost("users")]
     public async Task<ActionResult<UserResponse>> CreateUserAsync(
@@ -27,4 +27,18 @@ public class UsersController(IUserService users) : AdminController
     public Task<UserResponse> UpdateUserAsync(
         Guid id, UpdateUserRequest request, CancellationToken cancellationToken) =>
         users.UpdateUserAsync(id, request, cancellationToken);
+
+    [HttpPut("users/{id:guid}/roles/{roleId:guid}")]
+    public async Task<IActionResult> AssignRoleAsync(Guid id, Guid roleId, CancellationToken cancellationToken)
+    {
+        await userRoles.AssignRoleAsync(id, roleId, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpDelete("users/{id:guid}/roles/{roleId:guid}")]
+    public async Task<IActionResult> RemoveRoleAsync(Guid id, Guid roleId, CancellationToken cancellationToken)
+    {
+        await userRoles.RemoveRoleAsync(id, roleId, cancellationToken);
+        return NoContent();
+    }
 }

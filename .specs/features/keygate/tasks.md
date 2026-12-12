@@ -37,7 +37,7 @@ Cada teste tem `DisplayName` começando pelo ID do requisito. Ao fim de cada fas
 - [x] **S14** API administrativa protegida e criação de usuário - ADM-01, ADM-02, USER-01, ARCH-03
 - [x] **S15** Auditoria das ações administrativas e consulta - AUD-01, AUD-03, AUD-04, AUD-06
 - [x] **S16** Validação, conflito, consulta e atualização de usuários - USER-02, USER-03, USER-05, USER-07
-- [ ] **S17** Aplicações, papéis e atribuição - APP-01, APP-02, ROLE-01, ROLE-02
+- [x] **S17** Aplicações, papéis e atribuição - APP-01, APP-02, ROLE-01, ROLE-02
 - [ ] **S18** Criação de clients, secret e URIs - CLI-01..03, ARCH-05
 - [ ] **S19** Consulta, atualização e desativação de clients e aplicações - CLI-04, CLI-05, APP-03, ROLE-03
 - [ ] **S20** Desativação e reset de usuário - USER-04, USER-06, CLI-06, AUD-05
