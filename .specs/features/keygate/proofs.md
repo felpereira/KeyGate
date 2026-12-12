@@ -1,6 +1,6 @@
 # keygate proofs
 
-**HEAD**: 06ed0c1
+**HEAD**: c3815a6
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe -o pipefail
 **Result**: 91 pass, 0 fail
@@ -104,19 +104,19 @@
 `Run all` - exit 0
 
 ```
-  Passed ROLE-01 a role name repeats across applications but not within one [297 ms]
-[xUnit.net 00:00:12.54]   Finished:    KeyGate.Tests (ID = 'f05fad27b845b023cea2ea145ca14f79a17b0455d066a95e520e18b9dd6784d2')
-  Passed CLI-02 a public client has no secret to rotate [300 ms]
-  Passed LOGIN-07 a temporary password must be replaced before any authorization completes [487 ms]
-  Passed APP-02 applications are listed, fetched and renamed without changing the key [269 ms]
-  Passed CLI-01 a created client signs users in and PKCE is required of it [370 ms]
-  Passed ROLE-03 deleting a role removes it from every user [449 ms]
-  Passed CLI-03 a public client asking for client credentials answers 400 [274 ms]
-  Passed CLI-04 clients are listed, fetched and updated without ever showing the secret [364 ms]
-  Passed CLI-01 a taken client id answers 409 and an inconsistent definition 400 [258 ms]
+  Passed CLI-01 a taken client id answers 409 and an inconsistent definition 400 [370 ms]
+  Passed ROLE-02 assigning and removing a role can be repeated without error [428 ms]
+  Passed LOGIN-14 logout without a session revokes the hinted user's tokens without asking [427 ms]
+[xUnit.net 00:00:12.60]   Finished:    KeyGate.Tests (ID = 'f05fad27b845b023cea2ea145ca14f79a17b0455d066a95e520e18b9dd6784d2')
+  Passed OIDC-01 a code with PKCE S256 yields access, ID and refresh tokens [302 ms]
+  Passed APP-01 an application is created with a unique key [267 ms]
+  Passed LOGIN-02 one sign-in serves a second client without consent or password [285 ms]
+  Passed LOGIN-12 another user's ID token asks first and revokes only the signed-in user [463 ms]
+  Passed ROLE-01 a role name repeats across applications but not within one [277 ms]
+  Passed APP-02 applications are listed, fetched and renamed without changing the key [266 ms]
 
 Test Run Successful.
 Total tests: 187
      Passed: 187
- Total time: 12,8623 Seconds
+ Total time: 12,9238 Seconds
 ```
