@@ -79,7 +79,7 @@ public sealed class LoggingTests : IAsyncLifetime
             $"/api/admin/users/{user.Id}/reset-password", new ResetPasswordRequest(ResetPassword));
         secrets.AddRange(
         [
-            code, pkce.Verifier, tokens.AccessToken, tokens.RefreshToken!, tokens.IdToken!, refreshed.AccessToken,
+            code, pkce.Verifier, tokens.AccessToken, tokens.RefreshToken!, tokens.IdToken!, refreshed.AccessToken, refreshed.IdToken!,
             refreshed.RefreshToken!, serviceToken.AccessToken
         ]);
 
