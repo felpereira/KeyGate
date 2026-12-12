@@ -64,6 +64,10 @@ internal static partial class OAuthDriver
         HttpClient browser, string loginUrl, string email, string password = KeyGateFactory.Password) =>
         SubmitFormAsync(browser, loginUrl, new() { ["Email"] = email, ["Password"] = password });
 
+    public static Dictionary<string, string> ReadHiddenFields(string page) =>
+        HiddenField().Matches(page).ToDictionary(
+            match => match.Groups[1].Value, match => System.Net.WebUtility.HtmlDecode(match.Groups[2].Value));
+
     /// <summary>Signs in if asked and returns the code handed to the redirect URI.</summary>
     public static async Task<string> AuthorizeAsync(HttpClient browser, string authorizeUrl, string email)
     {
@@ -122,4 +126,7 @@ internal static partial class OAuthDriver
 
     [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
     private static partial Regex AntiforgeryField();
+
+    [GeneratedRegex("<input(?=[^>]*type=\"hidden\")[^>]*name=\"([^\"]+)\"[^>]*value=\"([^\"]*)\"")]
+    private static partial Regex HiddenField();
 }
