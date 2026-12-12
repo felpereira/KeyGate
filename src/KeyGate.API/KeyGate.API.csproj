@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\KeyGate.Core\KeyGate.Core.csproj" />
+    <ProjectReference Include="..\KeyGate.Repository\KeyGate.Repository.csproj" />
+    <ProjectReference Include="..\KeyGate.Service\KeyGate.Service.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Autofac.Extensions.DependencyInjection" />
+    <PackageReference Include="OpenIddict.AspNetCore" />
+    <PackageReference Include="OpenIddict.Validation.AspNetCore" />
+    <PackageReference Include="OpenIddict.Validation.ServerIntegration" />
+  </ItemGroup>
+</Project>
