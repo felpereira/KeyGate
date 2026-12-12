@@ -1,3 +1,5 @@
+using KeyGate.Core.Dtos;
+using KeyGate.Core.Entities;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
@@ -37,6 +39,33 @@ internal static class ClientDescriptors
             descriptor.Requirements.Add(Requirements.Features.ProofKeyForCodeExchange);
         }
     }
+
+    /// <summary>The way back from <see cref="ApplyShape"/>; the secret is never read.</summary>
+    public static ClientResponse ReadResponse(
+        this OpenIddictApplicationDescriptor descriptor, KeyGateClient client, string ownKey)
+    {
+        string[] flows = [GrantTypes.AuthorizationCode, GrantTypes.RefreshToken, GrantTypes.ClientCredentials];
+        var scopes = descriptor.Permissions
+            .Where(permission => permission.StartsWith(Permissions.Prefixes.Scope, StringComparison.Ordinal))
+            .Where(permission => permission is not (Permissions.Scopes.Email or Permissions.Scopes.Profile))
+            .Select(permission => permission[Permissions.Prefixes.Scope.Length..]);
+
+        return new ClientResponse(
+            client.Id,
+            client.ApplicationId,
+            descriptor.ClientId!,
+            descriptor.DisplayName!,
+            descriptor.ClientType!,
+            descriptor.ApplicationType!,
+            [.. flows.Where(flow => descriptor.Permissions.Contains(Permissions.Prefixes.GrantType + flow))],
+            ListValues(descriptor.RedirectUris),
+            ListValues(descriptor.PostLogoutRedirectUris),
+            [.. scopes.Where(key => key != ownKey).Order(StringComparer.Ordinal)],
+            client.IsDisabled);
+    }
+
+    private static IReadOnlyList<string> ListValues(IEnumerable<Uri> uris) =>
+        [.. uris.Select(uri => uri.OriginalString).Order(StringComparer.Ordinal)];
 
     private static IEnumerable<string> ListPermissions(ClientShape shape)
     {

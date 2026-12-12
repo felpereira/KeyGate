@@ -1,5 +1,6 @@
 using KeyGate.Core.Exceptions;
 using KeyGate.Core.Repositories;
+using OpenIddict.Abstractions;
 
 namespace KeyGate.Service;
 
@@ -19,7 +20,8 @@ internal static class UnitOfWorkExtensions
         {
             await unitOfWork.ExecuteInTransactionAsync(operation, cancellationToken);
         }
-        catch (PersistenceException)
+        catch (Exception exception)
+            when (exception is PersistenceException or OpenIddictExceptions.ValidationException)
         {
             await checkStillFree();
             throw;
