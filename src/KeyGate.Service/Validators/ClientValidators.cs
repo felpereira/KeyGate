@@ -15,7 +15,7 @@ internal sealed class ClientDefinitionValidator : AbstractValidator<ClientDefini
     public ClientDefinitionValidator()
     {
         RuleFor(client => client.ClientId).NotEmpty().Length(3, 100)
-            .Matches("^[A-Za-z0-9._-]+$").WithMessage("Use letters, digits, dots, hyphens and underscores.")
+            .Matches(@"^[A-Za-z0-9._-]+\z").WithMessage("Use letters, digits, dots, hyphens and underscores.")
             // A service token's subject is its client id, which must never read as a user id.
             .Must(clientId => !Guid.TryParse(clientId, out _)).WithMessage("A client id cannot be a GUID.");
         RuleFor(client => client.DisplayName).NotEmpty().MaximumLength(200);

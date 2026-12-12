@@ -32,6 +32,8 @@ public sealed class ApplicationAdminTests : IAsyncLifetime
     [InlineData("Sales")]
     [InlineData("with space")]
     [InlineData("openid")]
+    [InlineData("sales\n")]
+    [InlineData("keygate\n")]
     [InlineData("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")]
     public async Task RefuseInvalidKey(string key) =>
         Assert.Equal(HttpStatusCode.BadRequest, await CreateAsync(key));

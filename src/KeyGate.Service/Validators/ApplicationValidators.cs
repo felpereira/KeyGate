@@ -12,7 +12,7 @@ internal sealed class CreateApplicationValidator : AbstractValidator<CreateAppli
     public CreateApplicationValidator()
     {
         RuleFor(request => request.Key).NotEmpty().Length(3, 50)
-            .Matches("^[a-z0-9-]+$").WithMessage("Use lowercase letters, digits and hyphens.")
+            .Matches(@"^[a-z0-9-]+\z").WithMessage("Use lowercase letters, digits and hyphens.")
             .Must(key => !ReservedScopes.Contains(key)).WithMessage("This key is reserved.");
         RuleFor(request => request.Name).NotEmpty().MaximumLength(200);
     }

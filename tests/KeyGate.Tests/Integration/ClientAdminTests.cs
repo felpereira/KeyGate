@@ -130,6 +130,7 @@ public sealed class ClientAdminTests : IAsyncLifetime
         ClientDefinition[] invalid =
         [
             ClientDefinitions.Spa(Guid.NewGuid().ToString()),
+            ClientDefinitions.Spa("spa\n"),
             ClientDefinitions.Spa("x1") with { RedirectUris = [] },
             ClientDefinitions.Spa("x2") with { Flows = ["password"] },
             ClientDefinitions.Spa("x3") with { GrantedApplicationKeys = ["keygate"] },
