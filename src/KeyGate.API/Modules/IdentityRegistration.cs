@@ -7,6 +7,9 @@ namespace KeyGate.API.Modules;
 
 public static class IdentityRegistration
 {
+    /// <summary>Proves only that the temporary password was right; accepted by the change screen alone.</summary>
+    public const string PasswordChangeScheme = "keygate.password-change";
+
     public static IServiceCollection AddKeyGateIdentity(this IServiceCollection services, KeyGateOptions settings)
     {
         services.AddIdentityCore<KeyGateUser>(options => ConfigureAccounts(options, settings))
@@ -14,7 +17,10 @@ public static class IdentityRegistration
             .AddKeyGateStores();
 
         services.AddAuthentication(IdentityConstants.ApplicationScheme)
-            .AddCookie(IdentityConstants.ApplicationScheme, options => ConfigureSession(options, settings));
+            .AddCookie(IdentityConstants.ApplicationScheme, options => ConfigureSession(options, settings))
+            .AddCookie(PasswordChangeScheme, ConfigurePasswordChange);
+        services.AddOptions<CookieAuthenticationOptions>(PasswordChangeScheme)
+            .Configure<TimeProvider>((options, time) => options.TimeProvider = time);
         services.AddScoped<ISecurityStampValidator, SecurityStampValidator<KeyGateUser>>();
         // Checked on every request, so a reset or a deactivation ends the session at once.
         services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
@@ -37,6 +43,14 @@ public static class IdentityRegistration
         options.Password.RequiredUniqueChars = 1;
         options.Lockout.MaxFailedAccessAttempts = settings.MaxFailedSignInAttempts;
         options.Lockout.DefaultLockoutTimeSpan = settings.LockoutDuration;
+    }
+
+    private static void ConfigurePasswordChange(CookieAuthenticationOptions options)
+    {
+        options.Cookie.Name = PasswordChangeScheme;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
+        options.SlidingExpiration = false;
     }
 
     private static void ConfigureSession(CookieAuthenticationOptions options, KeyGateOptions settings)

@@ -38,7 +38,53 @@ public class SignInService(UserManager<KeyGateUser> userManager, IUnitOfWork uni
         }
 
         await userManager.ResetAccessFailedCountAsync(user);
-        return new SignInOutcome(SignInStatus.Succeeded, user);
+        var status = user.MustChangePassword ? SignInStatus.PasswordChangeRequired : SignInStatus.Succeeded;
+        return new SignInOutcome(status, user);
+    }
+
+    public async Task<PasswordChangeOutcome> ChangeTemporaryPasswordAsync(
+        PasswordChangeRequest request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var user = await userManager.FindByIdAsync(request.UserId.ToString());
+        if (user is null || user.IsDisabled || !user.MustChangePassword
+            || await userManager.GetSecurityStampAsync(user) != request.SecurityStamp)
+        {
+            return new PasswordChangeOutcome(PasswordChangeStatus.Expired);
+        }
+
+        var reason = await FindRejectionAsync(user, request);
+        if (reason is not null)
+        {
+            return new PasswordChangeOutcome(PasswordChangeStatus.Rejected, reason);
+        }
+
+        user.PasswordHash = userManager.PasswordHasher.HashPassword(user, request.NewPassword);
+        user.MustChangePassword = false;
+        // Saves the user. The concurrency stamp makes a parallel reset win over this change.
+        var result = await userManager.UpdateSecurityStampAsync(user);
+        return result.Succeeded
+            ? new PasswordChangeOutcome(PasswordChangeStatus.Changed, User: user)
+            : new PasswordChangeOutcome(PasswordChangeStatus.Expired);
+    }
+
+    private async Task<string?> FindRejectionAsync(KeyGateUser user, PasswordChangeRequest request)
+    {
+        var minimum = userManager.Options.Password.RequiredLength;
+        if (request.NewPassword.Length < minimum)
+        {
+            return $"A nova senha precisa ter pelo menos {minimum} caracteres.";
+        }
+
+        if (request.NewPassword != request.Confirmation)
+        {
+            return "A confirmação não confere com a nova senha.";
+        }
+
+        return await userManager.CheckPasswordAsync(user, request.NewPassword)
+            ? "A nova senha precisa ser diferente da provisória."
+            : null;
     }
 
     // Parallel guesses race for the counter. A lost update is retried, so every failure counts.
