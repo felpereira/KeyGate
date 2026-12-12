@@ -34,7 +34,7 @@ Cada teste tem `DisplayName` começando pelo ID do requisito. Ao fim de cada fas
 ### Fase 4 - Cadastros administrativos
 
 - [x] **S13** Seed do primeiro admin - ADM-06..08
-- [ ] **S14** API administrativa protegida e criação de usuário - ADM-01, ADM-02, USER-01, ARCH-03
+- [x] **S14** API administrativa protegida e criação de usuário - ADM-01, ADM-02, USER-01, ARCH-03
 - [ ] **S15** Auditoria das ações administrativas e consulta - AUD-01, AUD-03, AUD-04, AUD-06
 - [ ] **S16** Validação, conflito, consulta e atualização de usuários - USER-02, USER-03, USER-05, USER-07
 - [ ] **S17** Aplicações, papéis e atribuição - APP-01, APP-02, ROLE-01, ROLE-02
