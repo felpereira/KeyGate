@@ -18,6 +18,8 @@ namespace KeyGate.Tests.Integration;
 public class KeyGateFactory : WebApplicationFactory<Program>
 {
     public const string Password = "correct horse battery staple";
+    public const string AdminEmail = "admin@example.com";
+    public const string AdminClientId = "keygate-admin";
     public const string RedirectUri = "https://app.example/callback";
     public const string PostLogoutRedirectUri = "https://app.example/signed-out";
 
@@ -34,7 +36,11 @@ public class KeyGateFactory : WebApplicationFactory<Program>
         ["KeyGate:Certificates:Encryption:0:Path"] = TestCertificates.Encryption,
         ["KeyGate:Certificates:Encryption:0:Password"] = TestCertificates.Password,
         ["KeyGate:Certificates:DataProtection:0:Path"] = TestCertificates.DataProtection,
-        ["KeyGate:Certificates:DataProtection:0:Password"] = TestCertificates.Password
+        ["KeyGate:Certificates:DataProtection:0:Password"] = TestCertificates.Password,
+        ["KeyGate:Seed:Admin:Email"] = AdminEmail,
+        ["KeyGate:Seed:Admin:DisplayName"] = "First Admin",
+        ["KeyGate:Seed:Admin:Password"] = Password,
+        ["KeyGate:Seed:Client:RedirectUris:0"] = RedirectUri
     };
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

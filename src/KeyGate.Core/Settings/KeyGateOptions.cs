@@ -30,6 +30,33 @@ public class KeyGateOptions
     public CertificateSettings Certificates { get; set; } = new();
 
     public string[] TrustedProxies { get; set; } = [];
+
+    public SeedSettings Seed { get; set; } = new();
+}
+
+/// <summary>The first administrator and administrative client, created only while there is none.</summary>
+public class SeedSettings
+{
+    public SeedAdmin Admin { get; set; } = new();
+
+    public SeedClient Client { get; set; } = new();
+}
+
+public class SeedAdmin
+{
+    public string? Email { get; set; }
+
+    public string? DisplayName { get; set; }
+
+    /// <summary>Temporary: it must be replaced on the first sign-in.</summary>
+    public string? Password { get; set; }
+}
+
+public class SeedClient
+{
+    public string ClientId { get; set; } = "keygate-admin";
+
+    public string[] RedirectUris { get; set; } = [];
 }
 
 public class CertificateSettings
