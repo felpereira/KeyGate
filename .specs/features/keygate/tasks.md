@@ -16,7 +16,7 @@ Cada teste tem `DisplayName` começando pelo ID do requisito. Ao fim de cada fas
 ### Fase 2 - Domínio, persistência e migration
 
 - [x] **S2** Entidades, DbContext, Generic Repository e Unit of Work, exercitados em SQLite - ARCH-04
-- [ ] **S3** Migration inicial para SQL Server, sem aplicar; script SQL gerado e conferido - ARCH-07
+- [x] **S3** Migration inicial para SQL Server, sem aplicar; script SQL gerado e conferido - ARCH-07
 
 ### Fase 3 - Identity e OpenIddict
 

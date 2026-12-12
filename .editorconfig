@@ -15,3 +15,6 @@ indent_size = 2
 csharp_style_namespace_declarations = file_scoped:warning
 # ARCH-06: a CancellationToken that the called API accepts must be forwarded.
 dotnet_diagnostic.CA2016.severity = error
+
+[src/KeyGate.Repository/Migrations/*.cs]
+generated_code = true
