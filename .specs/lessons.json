@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 7,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "weak_test::test cookie dependent endpoints with a post that carries no cookie as a cross site request under samesite lax does",
+      "text": "Test cookie-dependent endpoints with a POST that carries no cookie, as a cross-site request under SameSite=Lax does",
+      "signal": "weak_test",
+      "scope": "api/auth",
+      "status": "candidate",
+      "features": [
+        "keygate"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md: cross-site logout POST (api/auth)"
+      ],
+      "created": "2026-12-12T23:27:54Z",
+      "last_seen": "2026-12-12T23:27:54Z"
+    },
+    {
+      "id": "L-002",
+      "key": "weak_test::a secret in logs test must drive every redirect that carries a token and list each token it creates and be seen failing without the fix",
+      "text": "A secret-in-logs test must drive every redirect that carries a token and list each token it creates, and be seen failing without the fix",
+      "signal": "weak_test",
+      "scope": "api/logging",
+      "status": "candidate",
+      "features": [
+        "keygate"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md: ID token in redirect logs (api/logging)"
+      ],
+      "created": "2026-12-12T23:27:54Z",
+      "last_seen": "2026-12-12T23:27:54Z"
+    },
+    {
+      "id": "L-003",
+      "key": "weak_test::probe accepted input with legitimate unusual characters since library defaults can be stricter than the application s own validator",
+      "text": "Probe accepted input with legitimate unusual characters, since library defaults can be stricter than the application's own validator",
+      "signal": "weak_test",
+      "scope": "service/validation",
+      "status": "candidate",
+      "features": [
+        "keygate"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md: InvalidUserName for valid e-mails (service/validation)"
+      ],
+      "created": "2026-12-12T23:27:54Z",
+      "last_seen": "2026-12-12T23:27:54Z"
+    },
+    {
+      "id": "L-004",
+      "key": "weak_test::anchor validation regexes with z never and test a trailing newline",
+      "text": "Anchor validation regexes with \\z, never $, and test a trailing newline",
+      "signal": "weak_test",
+      "scope": "service/validation",
+      "status": "candidate",
+      "features": [
+        "keygate"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md: trailing newline in keys (service/validation)"
+      ],
+      "created": "2026-12-12T23:27:54Z",
+      "last_seen": "2026-12-12T23:27:54Z"
+    },
+    {
+      "id": "L-005",
+      "key": "weak_test::assert the status code the criterion names not only that the state stayed unchanged",
+      "text": "Assert the status code the criterion names, not only that the state stayed unchanged",
+      "signal": "weak_test",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "keygate"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md: forged antiforgery answered 302 (tests)"
+      ],
+      "created": "2026-12-12T23:27:54Z",
+      "last_seen": "2026-12-12T23:27:54Z"
+    },
+    {
+      "id": "L-006",
+      "key": "weak_test::every path that creates a record seeding included applies the same validation rule as the api",
+      "text": "Every path that creates a record, seeding included, applies the same validation rule as the API",
+      "signal": "weak_test",
+      "scope": "service",
+      "status": "candidate",
+      "features": [
+        "keygate"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md: seed redirect URI (service)"
+      ],
+      "created": "2026-12-12T23:27:54Z",
+      "last_seen": "2026-12-12T23:27:54Z"
+    }
+  ]
+}
