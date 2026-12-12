@@ -106,7 +106,35 @@ public sealed class LogoutTests : IAsyncLifetime
         var response = await _browser.PostAsync("/connect/logout", new FormUrlEncodedContent(
             new Dictionary<string, string> { ["confirm"] = "true" }));
 
-        Assert.StartsWith("/account/logout", response.Headers.Location!.OriginalString, StringComparison.Ordinal);
+        Assert.True(await HasSessionAsync());
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact(DisplayName = "LOGIN-09 a logout confirmation with a forged antiforgery token answers 400")]
+    public async Task RefuseForgedToken()
+    {
+        await SignInAsync();
+
+        var response = await _browser.PostAsync("/connect/logout", new FormUrlEncodedContent(
+            new Dictionary<string, string> { ["confirm"] = "true", ["__RequestVerificationToken"] = "forged" }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True(await HasSessionAsync());
+    }
+
+    [Fact(DisplayName = "LOGIN-12 a POST from another site, which carries no cookie, asks before ending")]
+    public async Task KeepSessionOnCrossSitePost()
+    {
+        await SignInAsync();
+
+        // A browser withholds the SameSite=Lax cookie here: a client with no cookies stands for that.
+        var response = await _factory.CreateBrowser().PostAsync(
+            "/connect/logout", new FormUrlEncodedContent(new Dictionary<string, string> { ["client_id"] = "web" }));
+        var followed = await _browser.GetAsync(response.Headers.Location);
+
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+        Assert.Equal("/connect/logout?client_id=web", response.Headers.Location!.OriginalString);
+        Assert.StartsWith("/account/logout", followed.Headers.Location!.OriginalString, StringComparison.Ordinal);
         Assert.True(await HasSessionAsync());
     }
 

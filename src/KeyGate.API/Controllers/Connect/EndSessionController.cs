@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Primitives;
 using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -24,6 +25,14 @@ public class EndSessionController(
     [IgnoreAntiforgeryToken]
     public async Task<IActionResult> EndSessionAsync(CancellationToken cancellationToken)
     {
+        var isConfirmation = HttpMethods.IsPost(Request.Method)
+            && Request.HasFormContentType
+            && Request.Form.ContainsKey(ConfirmationField);
+        if (isConfirmation && !await antiforgery.IsRequestValidAsync(HttpContext))
+        {
+            return BadRequest();
+        }
+
         var request = FetchOpenIddictRequest();
         var hint = (await HttpContext.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme))
             .Principal;
@@ -33,10 +42,17 @@ public class EndSessionController(
         var session = await HttpContext.AuthenticateAsync(IdentityConstants.ApplicationScheme);
         var sessionUser = session.Principal?.FindFirstValue(identityOptions.Value.ClaimsIdentity.UserIdClaimType);
 
-        // Without the signed-in user's own ID token, any site could end the session: ask first.
-        if (sessionUser is not null && sessionUser != hintUser && !await IsConfirmedAsync())
+        // A POST from another site arrives without the SameSite=Lax cookie even when there is a session. The
+        // same request as a top-level GET carries it, so nothing is decided until then.
+        if (sessionUser is null && HttpMethods.IsPost(Request.Method))
         {
-            return AskForConfirmation();
+            return Redirect(QueryHelpers.AddQueryString(Request.PathBase + Request.Path, ListParameters()));
+        }
+
+        // Without the signed-in user's own ID token, any site could end the session: ask first.
+        if (sessionUser is not null && sessionUser != hintUser && !isConfirmation)
+        {
+            return Redirect(QueryHelpers.AddQueryString("/account/logout", ListParameters()));
         }
 
         var user = sessionUser ?? hintUser;
@@ -45,23 +61,21 @@ public class EndSessionController(
             await revocation.RevokeUserAtClientAsync(Guid.Parse(user), clientId, cancellationToken);
         }
 
-        await HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+        // Never deletes a cookie the request did not show.
+        if (sessionUser is not null)
+        {
+            await HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+        }
+
         return SignOut(
             new AuthenticationProperties { RedirectUri = "/account/signed-out" },
             OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 
-    private async Task<bool> IsConfirmedAsync() =>
+    // The request's parameters, without what only the confirmation form adds.
+    private IEnumerable<KeyValuePair<string, StringValues>> ListParameters() =>
         HttpMethods.IsPost(Request.Method)
-        && Request.HasFormContentType
-        && Request.Form.ContainsKey(ConfirmationField)
-        && await antiforgery.IsRequestValidAsync(HttpContext);
-
-    private RedirectResult AskForConfirmation()
-    {
-        var parameters = HttpMethods.IsPost(Request.Method)
-            ? Request.Form.Where(field => !field.Key.StartsWith("__", StringComparison.Ordinal))
+            ? Request.Form.Where(field =>
+                !field.Key.StartsWith("__", StringComparison.Ordinal) && field.Key != ConfirmationField)
             : Request.Query;
-        return Redirect(QueryHelpers.AddQueryString("/account/logout", parameters));
-    }
 }
