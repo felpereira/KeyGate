@@ -56,5 +56,5 @@ Cada teste tem `DisplayName` começando pelo ID do requisito. Ao fim de cada fas
 ## Handoff
 
 **Settled mid-build:** 2026-12-12, ao aprovar a fase 1: "sim continue até finalizar sem me perguntar nada" - dispensa a parada por fase do item 2 das Delivery constraints; push, banco existente e apagar arquivos seguem fora do autorizado.
-**Dispatched:** plan review - returned (review.md); Verifier - sent, sobre o código de ad0d775
+**Dispatched:** plan review - returned (review.md); Verifier - returned (verification.md), 6 achados corrigidos
 **Walked:** não percorrido pelo agente - sem navegador controlável e sem banco SQL Server autorizado; as telas só foram exercitadas por HTTP nos testes de integração sobre SQLite. Os passos do walk ficam com o usuário (README, "Rodar localmente").
