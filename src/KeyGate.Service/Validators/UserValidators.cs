@@ -24,6 +24,12 @@ internal sealed class CreateUserValidator : AbstractValidator<CreateUserRequest>
     }
 }
 
+internal sealed class ResetPasswordValidator : AbstractValidator<ResetPasswordRequest>
+{
+    public ResetPasswordValidator(IOptions<KeyGateOptions> options) =>
+        RuleFor(request => request.TemporaryPassword).NotEmpty().MinimumLength(options.Value.MinimumPasswordLength);
+}
+
 internal sealed class UpdateUserValidator : AbstractValidator<UpdateUserRequest>
 {
     public UpdateUserValidator()

@@ -40,7 +40,7 @@ Cada teste tem `DisplayName` começando pelo ID do requisito. Ao fim de cada fas
 - [x] **S17** Aplicações, papéis e atribuição - APP-01, APP-02, ROLE-01, ROLE-02
 - [x] **S18** Criação de clients, secret e URIs - CLI-01..03, ARCH-05
 - [x] **S19** Consulta, atualização e desativação de clients e aplicações - CLI-04, CLI-05, APP-03, ROLE-03
-- [ ] **S20** Desativação e reset de usuário - USER-04, USER-06, CLI-06, AUD-05
+- [x] **S20** Desativação e reset de usuário - USER-04, USER-06, CLI-06, AUD-05
 - [ ] **S21** Proteção do último admin e do último client administrativo - ADM-03..05, ADM-09
 
 ### Fase 5 - Segurança, observabilidade, testes e README

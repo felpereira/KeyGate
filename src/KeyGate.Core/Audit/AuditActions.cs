@@ -5,6 +5,9 @@ public static class AuditActions
 {
     public const string UserCreated = "user.created";
     public const string UserUpdated = "user.updated";
+    public const string UserDeactivated = "user.deactivated";
+    public const string UserActivated = "user.activated";
+    public const string PasswordReset = "user.password_reset";
     public const string RoleAssigned = "user.role_assigned";
     public const string RoleRemoved = "user.role_removed";
     public const string ApplicationCreated = "application.created";

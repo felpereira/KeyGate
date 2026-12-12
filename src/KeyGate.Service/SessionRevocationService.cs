@@ -8,6 +8,13 @@ public class SessionRevocationService(
     IOpenIddictAuthorizationManager authorizationManager,
     IOpenIddictTokenManager tokenManager) : ISessionRevocationService
 {
+    public async Task RevokeUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var subject = userId.ToString();
+        await authorizationManager.RevokeBySubjectAsync(subject, cancellationToken);
+        await tokenManager.RevokeBySubjectAsync(subject, cancellationToken);
+    }
+
     public async Task RevokeClientAsync(Guid clientId, CancellationToken cancellationToken)
     {
         var id = clientId.ToString();

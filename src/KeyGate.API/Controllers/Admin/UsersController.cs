@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KeyGate.API.Controllers.Admin;
 
-public class UsersController(IUserService users, IUserRoleService userRoles) : AdminController
+public class UsersController(IUserService users, IUserRoleService userRoles, IUserAccessService access) : AdminController
 {
     [HttpPost("users")]
     public async Task<ActionResult<UserResponse>> CreateUserAsync(
@@ -27,6 +27,28 @@ public class UsersController(IUserService users, IUserRoleService userRoles) : A
     public Task<UserResponse> UpdateUserAsync(
         Guid id, UpdateUserRequest request, CancellationToken cancellationToken) =>
         users.UpdateUserAsync(id, request, cancellationToken);
+
+    [HttpPost("users/{id:guid}/deactivate")]
+    public async Task<IActionResult> DeactivateUserAsync(Guid id, CancellationToken cancellationToken)
+    {
+        await access.DeactivateUserAsync(id, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPost("users/{id:guid}/activate")]
+    public async Task<IActionResult> ActivateUserAsync(Guid id, CancellationToken cancellationToken)
+    {
+        await access.ActivateUserAsync(id, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPost("users/{id:guid}/reset-password")]
+    public async Task<IActionResult> ResetPasswordAsync(
+        Guid id, ResetPasswordRequest request, CancellationToken cancellationToken)
+    {
+        await access.ResetPasswordAsync(id, request, cancellationToken);
+        return NoContent();
+    }
 
     [HttpPut("users/{id:guid}/roles/{roleId:guid}")]
     public async Task<IActionResult> AssignRoleAsync(Guid id, Guid roleId, CancellationToken cancellationToken)

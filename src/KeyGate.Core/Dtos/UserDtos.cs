@@ -2,6 +2,8 @@ namespace KeyGate.Core.Dtos;
 
 public record CreateUserRequest(string? Email, string? DisplayName, string? TemporaryPassword);
 
+public record ResetPasswordRequest(string? TemporaryPassword);
+
 public record UpdateUserRequest(string? Email, string? DisplayName);
 
 public record UserRoleResponse(string ApplicationKey, Guid RoleId, string Name);
