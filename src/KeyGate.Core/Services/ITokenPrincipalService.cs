@@ -16,4 +16,7 @@ public record TokenDecision(ClaimsPrincipal? Principal, string? Error = null, st
 public interface ITokenPrincipalService
 {
     Task<TokenDecision> IssueForUserAsync(UserTokenRequest request, CancellationToken cancellationToken);
+
+    Task<TokenDecision> IssueForClientAsync(
+        string clientId, IReadOnlyList<string> scopes, CancellationToken cancellationToken);
 }

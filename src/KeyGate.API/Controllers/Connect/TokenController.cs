@@ -14,6 +14,13 @@ public class TokenController(ITokenPrincipalService tokens) : ConnectController
     public async Task<IActionResult> ExchangeAsync(CancellationToken cancellationToken)
     {
         var request = FetchOpenIddictRequest();
+        if (request.IsClientCredentialsGrantType())
+        {
+            // OpenIddict has already authenticated the client and checked its permissions.
+            return CreateTokenResponse(await tokens.IssueForClientAsync(
+                request.ClientId!, [.. request.GetScopes()], cancellationToken));
+        }
+
         return request.IsAuthorizationCodeGrantType() || request.IsRefreshTokenGrantType()
             ? await ExchangeUserGrantAsync(request, cancellationToken)
             : CreateError(Errors.UnsupportedGrantType, "The grant type is not supported.");

@@ -60,6 +60,31 @@ public class TokenPrincipalService(
         return new TokenDecision(new ClaimsPrincipal(identity));
     }
 
+    public async Task<TokenDecision> IssueForClientAsync(
+        string clientId, IReadOnlyList<string> scopes, CancellationToken cancellationToken)
+    {
+        if (await clientManager.FindByClientIdAsync(clientId, cancellationToken) is not KeyGateClient client)
+        {
+            return Reject(Errors.InvalidClient, "The client is not registered.");
+        }
+
+        var audiences = scopes.Where(scope => !IdentityScopes.Contains(scope)).ToList();
+        if (audiences.Count == 0)
+        {
+            var application = await applications.FetchByIdAsync(client.ApplicationId, cancellationToken)
+                ?? throw new InvalidOperationException("A client without an application.");
+            audiences.Add(application.Key);
+        }
+
+        var identity = new ClaimsIdentity(AuthenticationType, Claims.Name, Claims.Role);
+        identity.SetClaim(Claims.Subject, clientId);
+        identity.SetScopes(audiences);
+        identity.SetResources(audiences);
+        identity.SetDestinations(_ => [Destinations.AccessToken]);
+
+        return new TokenDecision(new ClaimsPrincipal(identity));
+    }
+
     private static TokenDecision Reject(string error, string description) => new(null, error, description);
 
     private async Task<IEnumerable<string>> ListRoleNamesAsync(

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace KeyGate.API.Controllers.Connect;
 
@@ -21,6 +22,11 @@ public class AuthorizationController(
         var session = await HttpContext.AuthenticateAsync(IdentityConstants.ApplicationScheme);
         if (!session.Succeeded)
         {
+            if (request.HasPromptValue(PromptValues.None))
+            {
+                return CreateError(Errors.LoginRequired, "The user is not signed in.");
+            }
+
             return Challenge(
                 new AuthenticationProperties { RedirectUri = Request.PathBase + Request.Path + Request.QueryString },
                 IdentityConstants.ApplicationScheme);
