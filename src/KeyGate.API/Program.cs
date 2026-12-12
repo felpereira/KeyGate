@@ -1,8 +1,10 @@
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
+using KeyGate.API.ErrorHandling;
 using KeyGate.API.Hosting;
 using KeyGate.API.Modules;
 using KeyGate.API.Security;
+using KeyGate.Core.Services;
 using KeyGate.Core.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,6 +24,9 @@ builder.Services.AddKeyGatePersistence(builder.Configuration);
 builder.Services.AddKeyGateIdentity(settings);
 builder.Services.AddKeyGateOpenIddict(settings, builder.Environment.IsDevelopment());
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentActor, CurrentActor>();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddAdminPolicy();
 builder.Services.AddHostedService<SeedingHostedService>();
 builder.Services.AddControllers();
@@ -29,6 +34,7 @@ builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

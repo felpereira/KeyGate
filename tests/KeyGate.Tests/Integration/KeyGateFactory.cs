@@ -1,6 +1,7 @@
 using KeyGate.Core.Entities;
 using KeyGate.Core.Repositories;
 using KeyGate.Repository;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -56,6 +57,7 @@ public class KeyGateFactory : WebApplicationFactory<Program>
             services.RemoveAll<DbContextOptions<KeyGateDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<KeyGateDbContext>>();
             services.AddDbContext<KeyGateDbContext>(options => options.UseSqlite(_database.ConnectionString));
+            services.AddSingleton<IStartupFilter, ClientAddressFilter>();
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Time);
         });

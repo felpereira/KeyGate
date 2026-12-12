@@ -1,3 +1,4 @@
+using KeyGate.Core.Audit;
 using KeyGate.Core.Dtos;
 using KeyGate.Core.Entities;
 using KeyGate.Core.Repositories;
@@ -7,7 +8,10 @@ using Microsoft.AspNetCore.Identity;
 
 namespace KeyGate.Service;
 
-public class UserService(UserManager<KeyGateUser> userManager, IUnitOfWork unitOfWork) : IUserService
+public class UserService(
+    UserManager<KeyGateUser> userManager,
+    IAuditService audit,
+    IUnitOfWork unitOfWork) : IUserService
 {
     public async Task<UserResponse> CreateUserAsync(CreateUserRequest request, CancellationToken cancellationToken)
     {
@@ -19,7 +23,11 @@ public class UserService(UserManager<KeyGateUser> userManager, IUnitOfWork unitO
             MustChangePassword = true
         };
         await unitOfWork.ExecuteInTransactionAsync(
-            async _ => (await userManager.CreateAsync(user, request.TemporaryPassword!)).ThrowIfFailed(),
+            async token =>
+            {
+                (await userManager.CreateAsync(user, request.TemporaryPassword!)).ThrowIfFailed();
+                await audit.RecordAsync(AuditActions.UserCreated, AuditTargets.User, user.Id.ToString(), token);
+            },
             cancellationToken);
 
         return UserMapper.MapToResponse(user);
