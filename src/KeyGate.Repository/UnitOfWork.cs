@@ -9,6 +9,8 @@ public class UnitOfWork(KeyGateDbContext context) : IUnitOfWork
     public Task SaveChangesAsync(CancellationToken cancellationToken) =>
         TranslateFailuresAsync(() => context.SaveChangesAsync(cancellationToken));
 
+    public void ClearChanges() => context.ChangeTracker.Clear();
+
     public Task ExecuteInTransactionAsync(
         Func<CancellationToken, Task> operation, CancellationToken cancellationToken) =>
         TranslateFailuresAsync(async () =>

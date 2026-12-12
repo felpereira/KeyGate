@@ -26,7 +26,7 @@ Cada teste tem `DisplayName` começando pelo ID do requisito. Ao fim de cada fas
 - [x] **S6** Renovação, rotação e reuso - OIDC-07..10
 - [x] **S7** Teto de 30 dias, usuário desativado e papel removido na renovação - OIDC-11..13
 - [x] **S8** Client Credentials, grants recusados e prompt=none - OIDC-14..17
-- [ ] **S9** Falhas de login e bloqueio - LOGIN-03..05
+- [x] **S9** Falhas de login e bloqueio - LOGIN-03..05
 - [ ] **S10** Senha provisória, antiforgery, retorno local e sessão de 8 h - LOGIN-07..09, LOGIN-13
 - [ ] **S11** Logout e revogação por usuário e client - LOGIN-10, LOGIN-12, LOGIN-14
 - [ ] **S12** Redirecionamento após o logout - LOGIN-11, OIDC-18
