@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <!-- Where `dotnet user-secrets` keeps development settings, outside the repository. -->
+    <UserSecretsId>keygate-api</UserSecretsId>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\KeyGate.Core\KeyGate.Core.csproj" />
     <ProjectReference Include="..\KeyGate.Repository\KeyGate.Repository.csproj" />
