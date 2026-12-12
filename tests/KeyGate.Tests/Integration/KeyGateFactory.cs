@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
@@ -27,6 +28,8 @@ public class KeyGateFactory : WebApplicationFactory<Program>
     private readonly SqliteDatabase _database = new();
 
     internal AdjustableTimeProvider Time { get; } = new();
+
+    internal LogCapture Logs { get; } = new();
 
     public Dictionary<string, string?> Settings { get; } = new()
     {
@@ -58,6 +61,7 @@ public class KeyGateFactory : WebApplicationFactory<Program>
             services.RemoveAll<IDbContextOptionsConfiguration<KeyGateDbContext>>();
             services.AddDbContext<KeyGateDbContext>(options => options.UseSqlite(_database.ConnectionString));
             services.AddSingleton<IStartupFilter, ClientAddressFilter>();
+            services.AddSingleton<ILoggerProvider>(Logs);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Time);
         });

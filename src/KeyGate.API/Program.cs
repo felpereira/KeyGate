@@ -20,6 +20,7 @@ var settings = section.Get<KeyGateOptions>() ?? new KeyGateOptions();
 
 builder.Services.Configure<KeyGateOptions>(section);
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.PinSensitiveLogLevels();
 builder.Services.AddKeyGatePersistence(builder.Configuration);
 builder.Services.AddKeyGateIdentity(settings);
 builder.Services.AddKeyGateOpenIddict(settings, builder.Environment.IsDevelopment());

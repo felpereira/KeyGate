@@ -1,8 +1,16 @@
 namespace KeyGate.Core.Dtos;
 
-public record CreateUserRequest(string? Email, string? DisplayName, string? TemporaryPassword);
+public record CreateUserRequest(string? Email, string? DisplayName, string? TemporaryPassword)
+{
+    // A record prints its values, and MVC logs action arguments.
+    public override string ToString() => nameof(CreateUserRequest);
+}
 
-public record ResetPasswordRequest(string? TemporaryPassword);
+public record ResetPasswordRequest(string? TemporaryPassword)
+{
+    // A record prints its values, and MVC logs action arguments.
+    public override string ToString() => nameof(ResetPasswordRequest);
+}
 
 public record UpdateUserRequest(string? Email, string? DisplayName);
 

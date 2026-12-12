@@ -34,6 +34,14 @@ public record ClientResponse(
     bool IsDisabled);
 
 /// <summary>The only responses that ever carry a client secret.</summary>
-public record CreatedClientResponse(ClientResponse Client, string? ClientSecret);
+public record CreatedClientResponse(ClientResponse Client, string? ClientSecret)
+{
+    // A record prints its values, and MVC logs action arguments.
+    public override string ToString() => nameof(CreatedClientResponse);
+}
 
-public record ClientSecretResponse(string ClientSecret);
+public record ClientSecretResponse(string ClientSecret)
+{
+    // A record prints its values, and MVC logs action arguments.
+    public override string ToString() => nameof(ClientSecretResponse);
+}

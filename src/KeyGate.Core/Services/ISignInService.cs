@@ -22,7 +22,11 @@ public enum PasswordChangeStatus
 
 public record PasswordChangeOutcome(PasswordChangeStatus Status, string? Reason = null, KeyGateUser? User = null);
 
-public record PasswordChangeRequest(Guid UserId, string SecurityStamp, string NewPassword, string Confirmation);
+public record PasswordChangeRequest(Guid UserId, string SecurityStamp, string NewPassword, string Confirmation)
+{
+    // A record prints its values, and MVC logs action arguments.
+    public override string ToString() => nameof(PasswordChangeRequest);
+}
 
 public interface ISignInService
 {
