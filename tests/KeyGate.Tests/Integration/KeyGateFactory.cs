@@ -49,6 +49,8 @@ public class KeyGateFactory : WebApplicationFactory<Program>
     {
         ["ConnectionStrings:KeyGate"] = "Server=unused;Database=unused",
         ["KeyGate:Issuer"] = "https://localhost/",
+        // Tests sign in far more often than a person; LOGIN-06 lowers this.
+        ["KeyGate:SignInAttemptsPerMinute"] = "1000",
         ["KeyGate:Certificates:Signing:0:Path"] = TestCertificates.Signing,
         ["KeyGate:Certificates:Signing:0:Password"] = TestCertificates.Password,
         ["KeyGate:Certificates:Encryption:0:Path"] = TestCertificates.Encryption,
