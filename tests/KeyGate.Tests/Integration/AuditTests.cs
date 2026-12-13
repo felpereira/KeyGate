@@ -42,6 +42,8 @@ public sealed class AuditTests : IAsyncLifetime
         Assert.Equal("user", entry.TargetType);
         Assert.Equal(created.Id.ToString(), entry.TargetId);
         Assert.Equal(ClientAddressFilter.DefaultAddress, entry.IpAddress);
+        // Without the offset a caller reads the value as its own local time.
+        Assert.Equal(DateTimeKind.Utc, entry.OccurredAtUtc.Kind);
         Assert.InRange(entry.OccurredAtUtc, DateTime.UtcNow.AddMinutes(-1), DateTime.UtcNow.AddMinutes(1));
     }
 

@@ -8,6 +8,9 @@ internal sealed class AuditEntryConfiguration : IEntityTypeConfiguration<AuditEn
 {
     public void Configure(EntityTypeBuilder<AuditEntry> builder)
     {
+        // SQL Server stores no offset, so a value read back would not say it is UTC.
+        builder.Property(entry => entry.OccurredAtUtc)
+            .HasConversion(value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
         builder.Property(entry => entry.Action).HasMaxLength(100);
         builder.Property(entry => entry.TargetType).HasMaxLength(50);
         builder.Property(entry => entry.TargetId).HasMaxLength(100);
