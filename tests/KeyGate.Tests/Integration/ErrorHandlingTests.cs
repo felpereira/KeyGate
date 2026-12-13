@@ -28,6 +28,11 @@ public sealed class ErrorHandlingTests : IAsyncLifetime
             await database.Database.ExecuteSqlRawAsync(sql);
         });
 
+    private void AssertLogged(params string[] parts) =>
+        Assert.Contains(
+            _factory.Logs.Entries,
+            entry => parts.All(part => entry.Contains(part, StringComparison.OrdinalIgnoreCase)));
+
     private static async Task<JsonElement> ReadProblemAsync(HttpResponseMessage response)
     {
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
@@ -47,6 +52,16 @@ public sealed class ErrorHandlingTests : IAsyncLifetime
         Assert.NotEmpty(problem.GetProperty("traceId").GetString()!);
         Assert.DoesNotContain("no such table", body, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("Exception", body, StringComparison.Ordinal);
+        AssertLogged("Unexpected failure", problem.GetProperty("traceId").GetString()!, "no such table");
+    }
+
+    [Fact(DisplayName = "ERR-01 a refused request is not logged as a failure")]
+    public async Task KeepRefusalsOutOfErrorLog()
+    {
+        var response = await _admin.PostAsJsonAsync("/api/admin/applications", new { key = "x", name = "X" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.DoesNotContain(_factory.Logs.Entries, entry => entry.Contains("Unexpected failure", StringComparison.Ordinal));
     }
 
     [Theory(DisplayName = "ERR-02 validation, not found and conflict answer ProblemDetails")]
@@ -94,6 +109,7 @@ public sealed class ErrorHandlingTests : IAsyncLifetime
         Assert.Equal("server_error", body.GetProperty("error").GetString());
         Assert.NotEmpty(body.GetProperty("error_description").GetString()!);
         Assert.DoesNotContain("no such table", body.GetRawText(), StringComparison.OrdinalIgnoreCase);
+        AssertLogged("Unexpected failure", "no such table");
     }
 
     [Fact(DisplayName = "ERR-03 an ordinary OAuth error is not turned into ProblemDetails")]

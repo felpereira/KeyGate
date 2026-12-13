@@ -5,7 +5,7 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 namespace KeyGate.API.ErrorHandling;
 
 /// <summary>Keeps the OAuth and OpenID Connect error format when something unexpected happens there.</summary>
-public class OAuthExceptionHandler : IExceptionHandler
+public class OAuthExceptionHandler(ILogger<OAuthExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
@@ -16,6 +16,7 @@ public class OAuthExceptionHandler : IExceptionHandler
             return false;
         }
 
+        logger.RecordUnexpectedFailure(httpContext, exception);
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
         await httpContext.Response.WriteAsJsonAsync(
             new Dictionary<string, string>

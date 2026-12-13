@@ -10,7 +10,8 @@ namespace KeyGate.API.ErrorHandling;
 /// Turns the administrative API's exceptions into ProblemDetails. What is unexpected becomes a 500 that says
 /// nothing about the cause; the trace id links it to the log.
 /// </summary>
-public class ApiExceptionHandler(IProblemDetailsService problems) : IExceptionHandler
+public class ApiExceptionHandler(IProblemDetailsService problems, ILogger<ApiExceptionHandler> logger)
+    : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
@@ -22,6 +23,11 @@ public class ApiExceptionHandler(IProblemDetailsService problems) : IExceptionHa
 
         var problem = CreateProblem(exception);
         httpContext.Response.StatusCode = problem.Status!.Value;
+        if (problem.Status == StatusCodes.Status500InternalServerError)
+        {
+            logger.RecordUnexpectedFailure(httpContext, exception);
+        }
+
         var written = await problems.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,
