@@ -9,7 +9,9 @@
 }
 <form method="post">
     <label for="email">E-mail</label>
-    <input id="email" name="Email" type="email" value="@Model.Email" autocomplete="username" required />
+    @* Not type="email": the browser would refuse addresses the service accepts, such as one with an accent. *@
+    <input id="email" name="Email" type="text" inputmode="email" autocapitalize="none" spellcheck="false"
+           value="@Model.Email" autocomplete="username" required />
     <label for="password">Senha</label>
     <input id="password" name="Password" type="password" autocomplete="current-password" required />
     <button type="submit">Entrar</button>

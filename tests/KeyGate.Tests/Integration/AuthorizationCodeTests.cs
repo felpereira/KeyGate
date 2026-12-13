@@ -75,7 +75,7 @@ public sealed class AuthorizationCodeTests : IAsyncLifetime
 
         Assert.Equal("/account/login", response.Headers.Location!.AbsolutePath);
         Assert.Contains("lang=\"pt-BR\"", page, StringComparison.Ordinal);
-        Assert.Contains("type=\"email\"", page, StringComparison.Ordinal);
+        Assert.Contains("name=\"Email\"", page, StringComparison.Ordinal);
         Assert.Contains("type=\"password\"", page, StringComparison.Ordinal);
     }
 

@@ -41,6 +41,16 @@ public sealed class UserAdminTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Redirect, signedIn.StatusCode);
     }
 
+    // A browser refuses to send a field of type "email" with an accent before the "@"; a test client does not.
+    [Fact(DisplayName = "USER-01 the sign-in page lets a browser send any e-mail the service accepts")]
+    public async Task LeaveEmailCheckToTheService()
+    {
+        var page = await _factory.CreateBrowser().GetStringAsync("/account/login");
+
+        Assert.DoesNotContain("type=\"email\"", page, StringComparison.Ordinal);
+        Assert.Contains("inputmode=\"email\"", page, StringComparison.Ordinal);
+    }
+
     [Theory(DisplayName = "USER-03 an e-mail with spaces or line breaks answers 400")]
     [InlineData("two words@example.com")]
     [InlineData("new@example.com\n")]
