@@ -121,6 +121,15 @@ public sealed class ClientAdminTests : IAsyncLifetime
             HttpStatusCode.BadRequest,
             await TryAddAsync(ClientDefinitions.Service("worker") with { Type = "public" }));
 
+    // SQL Server compares the column without case, so the second one would break its unique index.
+    [Fact(DisplayName = "CLI-01 a client id that differs only in case answers 409")]
+    public async Task RefuseClientIdInAnotherCase()
+    {
+        await AddAsync(ClientDefinitions.Spa("spa"));
+
+        Assert.Equal(HttpStatusCode.Conflict, await TryAddAsync(ClientDefinitions.Spa("Spa")));
+    }
+
     [Fact(DisplayName = "CLI-01 a taken client id answers 409 and an inconsistent definition 400")]
     public async Task RefuseInconsistentDefinitions()
     {

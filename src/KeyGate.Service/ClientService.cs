@@ -195,7 +195,12 @@ public class ClientService(
 
     private async Task EnsureClientIdIsFreeAsync(string clientId, CancellationToken cancellationToken)
     {
-        if (await clientManager.FindByClientIdAsync(clientId, cancellationToken) is not null)
+        // Not FindByClientIdAsync: it compares case, the unique index of SQL Server does not.
+        var normalized = clientId.ToUpperInvariant();
+        var taken = await clientManager.CountAsync(
+            clients => clients.OfType<KeyGateClient>().Where(client => client.ClientId!.ToUpper() == normalized),
+            cancellationToken);
+        if (taken > 0)
         {
             throw new ConflictException("A client with this client id already exists.");
         }
