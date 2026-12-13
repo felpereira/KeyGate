@@ -1,6 +1,6 @@
 # keygate proofs
 
-**HEAD**: 45922c3
+**HEAD**: 3dc9514
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe -o pipefail
 **Result**: 91 pass, 0 fail
@@ -104,19 +104,19 @@
 `Run all` - exit 0
 
 ```
-  Passed CLI-04 clients are listed, fetched and updated without ever showing the secret [418 ms]
-  Passed USER-03 an e-mail with spaces or line breaks answers 400(email: "new@example.com\n") [258 ms]
-  Passed LOGIN-08 a new password that is short, unchanged or unconfirmed is refused with the reason(password: "short", confirmation: "short", reason: "pelo menos 12 caracteres") [406 ms]
-  Passed USER-05 users are listed in pages and detailed with their roles by application [320 ms]
-  Passed LOGIN-08 a new password that is short, unchanged or unconfirmed is refused with the reason(password: "a brand new passphrase", confirmation: "something else entirely", reason: "não confere") [356 ms]
-  Passed USER-07 name and e-mail are updated under the same rules [365 ms]
-  Passed LOGIN-08 a new password that is short, unchanged or unconfirmed is refused with the reason(password: "correct horse battery staple", confirmation: "correct horse battery staple", reason: "diferente da provisória") [405 ms]
-[xUnit.net 00:00:13.82]   Finished:    KeyGate.Tests (ID = 'f05fad27b845b023cea2ea145ca14f79a17b0455d066a95e520e18b9dd6784d2')
-  Passed USER-03 a name above 200 characters answers 400 [247 ms]
-  Passed LOGIN-07 a temporary password must be replaced before any authorization completes [467 ms]
+  Passed USER-02 an e-mail that differs only in case answers 409 [341 ms]
+  Passed CLI-03 a public client asking for client credentials answers 400 [269 ms]
+  Passed USER-03 an e-mail with spaces or line breaks answers 400(email: "two words@example.com") [258 ms]
+  Passed CLI-01 a taken client id answers 409 and an inconsistent definition 400 [336 ms]
+  Passed USER-03 an e-mail with spaces or line breaks answers 400(email: "new@example.com\n") [297 ms]
+  Passed USER-05 users are listed in pages and detailed with their roles by application [304 ms]
+[xUnit.net 00:00:15.44]   Finished:    KeyGate.Tests (ID = 'f05fad27b845b023cea2ea145ca14f79a17b0455d066a95e520e18b9dd6784d2')
+  Passed USER-07 name and e-mail are updated under the same rules [389 ms]
+  Passed USER-03 a name above 200 characters answers 400 [244 ms]
+  Passed USER-01 the sign-in page lets a browser send any e-mail the service accepts [236 ms]
 
 Test Run Successful.
-Total tests: 198
-     Passed: 198
- Total time: 14,1206 Seconds
+Total tests: 201
+     Passed: 201
+ Total time: 15,8125 Seconds
 ```
