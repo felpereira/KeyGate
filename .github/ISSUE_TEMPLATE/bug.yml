@@ -1,9 +1,10 @@
-name: Bug
-description: Reportar um possível bug
+name: Algo não está funcionando
+description: Conte com suas palavras o problema que você encontrou
 labels: ["triagem-ia"]
 body:
   - type: textarea
     attributes:
-      label: O que aconteceu, o que era esperado e como reproduzir
+      label: O que aconteceu?
+      description: Conte o que você tentou fazer, o que apareceu na tela e o que você esperava. Não precisa usar termos técnicos.
     validations:
       required: true
