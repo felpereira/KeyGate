@@ -53,7 +53,8 @@ async function askModel<T>(system: string, user: string, schema: object): Promis
       stream: false,
       think: false,
       format: schema,
-      options: { temperature: 0, num_ctx: CONTEXT_TOKENS },
+      // num_predict and repeat_penalty stop a model that loops until the context is full
+      options: { temperature: 0, num_ctx: CONTEXT_TOKENS, num_predict: 2000, repeat_penalty: 1.2 },
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },
@@ -175,7 +176,12 @@ async function postComment(body: string): Promise<void> {
 
 try {
   const issue = `${readEnv("ISSUE_TITLE")}\n\n${process.env.ISSUE_BODY ?? ""}`.slice(0, MAX_ISSUE_CHARS);
-  const result = await triageIssue(issue);
+  const result = await triageIssue(issue).catch((error): TriageResult => {
+    // An answer cut off by num_predict is not valid JSON
+    if (!(error instanceof SyntaxError)) throw error;
+    console.error("Invalid model answer:", error.message);
+    return { verdict: "inconclusive", reasons: ["O modelo não devolveu uma resposta válida."], files: [] };
+  });
 
   if (!["bug", "not_a_bug", "inconclusive"].includes(result.verdict)) {
     throw new Error(`Invalid verdict: ${result.verdict}`);
