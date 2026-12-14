@@ -1,0 +1,33 @@
+name: Triagem de bug com LLM local
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: llm-triage-${{ github.event.issue.number }}
+
+jobs:
+  triage:
+    if: github.event.label.name == 'triagem-ia'
+    runs-on: [self-hosted, windows, ollama]
+    timeout-minutes: 20
+    outputs:
+      verdict: ${{ steps.triage.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - id: triage
+        run: node .github/scripts/triage.mts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OLLAMA_MODEL: ${{ vars.OLLAMA_MODEL }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}

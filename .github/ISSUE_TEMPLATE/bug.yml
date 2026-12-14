@@ -1,0 +1,9 @@
+name: Bug
+description: Reportar um possível bug
+labels: ["triagem-ia"]
+body:
+  - type: textarea
+    attributes:
+      label: O que aconteceu, o que era esperado e como reproduzir
+    validations:
+      required: true
