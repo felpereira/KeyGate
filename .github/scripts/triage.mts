@@ -14,6 +14,7 @@ const MAX_CODE_CHARS = 30000;
 const MAX_FILES = 6;
 const EXCLUDED_PATHS = [
   ":(exclude).github",
+  ":(exclude).claude",
   ":(exclude)*.lock",
   ":(exclude)*package-lock.json",
   ":(exclude)*.min.js",
@@ -185,6 +186,11 @@ try {
 
   if (!["bug", "not_a_bug", "inconclusive"].includes(result.verdict)) {
     throw new Error(`Invalid verdict: ${result.verdict}`);
+  }
+
+  if (!result.reasons.some((reason) => reason.trim())) {
+    result.verdict = "inconclusive";
+    result.reasons = ["O modelo não apresentou motivos para o veredito."];
   }
 
   await postComment(formatComment(result));
