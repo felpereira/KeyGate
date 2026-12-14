@@ -51,6 +51,7 @@ async function askModel<T>(system: string, user: string, schema: object): Promis
     body: JSON.stringify({
       model: OLLAMA_MODEL,
       stream: false,
+      think: false,
       format: schema,
       options: { temperature: 0, num_ctx: CONTEXT_TOKENS },
       messages: [
@@ -152,6 +153,11 @@ function formatComment({ verdict, reasons, files }: TriageResult): string {
 }
 
 async function postComment(body: string): Promise<void> {
+  if (process.env.DRY_RUN) {
+    console.log(body);
+    return;
+  }
+
   const url = `${readEnv("GITHUB_API_URL")}/repos/${readEnv("GITHUB_REPOSITORY")}/issues/${readEnv("ISSUE_NUMBER")}/comments`;
   const response = await fetch(url, {
     method: "POST",
