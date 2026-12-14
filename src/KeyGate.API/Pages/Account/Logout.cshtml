@@ -1,0 +1,14 @@
+@page "/account/logout"
+@model KeyGate.API.Pages.Account.LogoutModel
+@{
+    ViewData["Title"] = "Sair";
+}
+<p>Deseja encerrar sua sessão?</p>
+<form method="post" action="/connect/logout">
+    @Html.AntiForgeryToken()
+    @foreach (var parameter in Model.Parameters)
+    {
+        <input type="hidden" name="@parameter.Key" value="@parameter.Value" />
+    }
+    <button type="submit" name="confirm" value="true">Sair</button>
+</form>

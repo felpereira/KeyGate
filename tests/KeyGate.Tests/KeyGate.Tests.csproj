@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- In-memory HTTP calls finish at once; a token on each would only add noise.
+         https://xunit.net/xunit.analyzers/rules/xUnit1051 -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\samples\KeyGate.SampleClient\KeyGate.SampleClient.csproj" />
+    <ProjectReference Include="..\..\src\KeyGate.API\KeyGate.API.csproj" />
+    <ProjectReference Include="..\..\src\KeyGate.Core\KeyGate.Core.csproj" />
+    <ProjectReference Include="..\..\src\KeyGate.Repository\KeyGate.Repository.csproj" />
+    <ProjectReference Include="..\..\src\KeyGate.Service\KeyGate.Service.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

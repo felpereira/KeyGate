@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/KeyGate.SampleClient/KeyGate.SampleClient.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/KeyGate.API/KeyGate.API.csproj" />
+    <Project Path="src/KeyGate.Core/KeyGate.Core.csproj" />
+    <Project Path="src/KeyGate.Repository/KeyGate.Repository.csproj" />
+    <Project Path="src/KeyGate.Service/KeyGate.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KeyGate.Tests/KeyGate.Tests.csproj" />
+  </Folder>
+</Solution>

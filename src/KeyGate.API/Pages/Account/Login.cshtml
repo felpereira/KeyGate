@@ -1,0 +1,18 @@
+@page "/account/login"
+@model KeyGate.API.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Entrar";
+}
+@if (Model.ErrorMessage is not null)
+{
+    <p class="error" role="alert">@Model.ErrorMessage</p>
+}
+<form method="post">
+    <label for="email">E-mail</label>
+    @* Not type="email": the browser would refuse addresses the service accepts, such as one with an accent. *@
+    <input id="email" name="Email" type="text" inputmode="email" autocapitalize="none" spellcheck="false"
+           value="@Model.Email" autocomplete="username" required />
+    <label for="password">Senha</label>
+    <input id="password" name="Password" type="password" autocomplete="current-password" required />
+    <button type="submit">Entrar</button>
+</form>

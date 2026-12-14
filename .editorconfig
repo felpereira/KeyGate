@@ -1,0 +1,20 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{csproj,props,slnx,json}]
+indent_size = 2
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+# ARCH-06: a CancellationToken that the called API accepts must be forwarded.
+dotnet_diagnostic.CA2016.severity = error
+
+[src/KeyGate.Repository/Migrations/*.cs]
+generated_code = true
